@@ -5,8 +5,9 @@ Final Project
 
 Course business logic shared by the web views and the MCP server.
 
-Every call to GolfCourseAPI goes through _use_quota() first, so the app never
-makes more requests in a day than GOLFCOURSE_API_DAILY_LIMIT allows. Searches
+Every call to GolfCourseAPI goes through _ready_client() first, which checks
+that an API key is set and then counts the request (_use_quota), so the app
+never makes more requests in a day than GOLFCOURSE_API_DAILY_LIMIT allows. Searches
 are cached for a week and imported courses are kept for good, so a repeat
 search or a course you have already opened costs nothing.
 """
@@ -46,6 +47,15 @@ def requests_used_today():
 
 def requests_left_today():
     return max(0, settings.GOLFCOURSE_API_DAILY_LIMIT - requests_used_today())
+
+
+def _ready_client(client=None):
+    """The client for one request: refuses before counting anything if no key is set,
+    then counts the request against today's budget."""
+    client = client or get_client()
+    client.require_key()
+    _use_quota()
+    return client
 
 
 def _use_quota():
@@ -125,8 +135,7 @@ def search_remote(query, *, refresh=False, client=None):
     if fresh and not refresh:
         results, from_cache, fetched_at = cached.results, True, cached.fetched_at
     else:
-        _use_quota()
-        raw_results = (client or get_client()).search(query)
+        raw_results = _ready_client(client).search(query)
         results = [_summarize(raw) for raw in raw_results if raw.get('id')]
         fetched_at = timezone.now()
         SearchCache.objects.update_or_create(
@@ -180,8 +189,7 @@ def get_or_import_course(course_id, *, refresh=False, client=None):
     if existing and not refresh:
         return existing
 
-    _use_quota()
-    data = (client or get_client()).get_course(clean_id)
+    data = _ready_client(client).get_course(clean_id)
     return save_course(data)
 
 

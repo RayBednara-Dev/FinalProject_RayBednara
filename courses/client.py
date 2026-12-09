@@ -46,12 +46,15 @@ class GolfCourseAPIClient:
         self.transport = transport  # tests pass an httpx.MockTransport here
         self.timeout = timeout
 
-    def _get(self, path, params=None):
+    def require_key(self):
+        """Raise a friendly error if no API key is set (checked before counting a request)."""
         if not self.api_key:
             raise GolfCourseAPIError(
                 'No GolfCourseAPI key is configured. Add GOLFCOURSE_API_KEY to your .env file.'
             )
 
+    def _get(self, path, params=None):
+        self.require_key()
         headers = {'Authorization': f'Bearer {self.api_key}', 'Accept': 'application/json'}
         try:
             with httpx.Client(transport=self.transport, timeout=self.timeout) as http:

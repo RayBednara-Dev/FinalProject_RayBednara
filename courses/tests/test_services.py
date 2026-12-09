@@ -36,6 +36,15 @@ class QuotaTests(TestCase):
         self.assertEqual(api.requests, [])
         self.assertEqual(services.requests_used_today(), 3)
 
+    def test_missing_key_uses_no_quota(self):
+        keyless = FakeAPI().client()
+        keyless.api_key = ''
+        with self.assertRaisesMessage(GolfCourseAPIError, 'No GolfCourseAPI key is configured'):
+            services.search_remote('pebble beach', client=keyless)
+        with self.assertRaisesMessage(GolfCourseAPIError, 'No GolfCourseAPI key is configured'):
+            services.get_or_import_course(COURSE_ID, client=keyless)
+        self.assertEqual(services.requests_used_today(), 0)
+
     def test_yesterday_does_not_count(self):
         ApiUsage.objects.create(date=timezone.localdate() - timedelta(days=1), count=3)
         self.assertEqual(services.requests_left_today(), 3)
