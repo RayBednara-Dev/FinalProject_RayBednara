@@ -1,4 +1,560 @@
-/* Golf Buddies: small additions on top of Bootstrap 5. */
+/* Golf Buddies: a theme and small additions on top of Bootstrap 5.
+   Most of the look comes from setting Bootstrap's own CSS variables, so the
+   templates keep using plain Bootstrap classes. */
+
+/* --- Theme --------------------------------------------------------------- */
+
+:root {
+  /* Fairway green, plus a darker shade for hover and a pale tint for fills. */
+  --gb-green: #1a7f4e;
+  --gb-green-rgb: 26, 127, 78;
+  --gb-green-dark: #146640;
+  --gb-green-darker: #0e4d2f;
+  --gb-green-soft: #e8f3ec;
+  --gb-green-line: #bcdcc8;
+
+  --gb-ink: #17221c;
+  --gb-muted: #5c6862;
+  --gb-bg: #f4f6f3;
+  --gb-line: #e2e7e3;
+  --gb-line-strong: #cfd7d2;
+  --gb-hover: #f1f4f2;
+
+  /* Accents, each with one job:
+     sky  = live games and the sky over the course,
+     gold = leaders, winners and the course picker,
+     flag = the flag in the logo and "best" highlights. */
+  --gb-sky: #2f7fc1;
+  --gb-sky-rgb: 47, 127, 193;
+  --gb-sky-ink: #1d5f96;
+  --gb-sky-soft: #e6f1fa;
+  --gb-sky-line: #bcd8ef;
+  --gb-gold: #d49a1f;
+  --gb-gold-ink: #7a5300;
+  --gb-gold-soft: #fdf3dd;
+  --gb-gold-line: #f0d69c;
+  --gb-flag: #e0453a;
+  --gb-flag-ink: #b3372e;
+  --gb-flag-soft: #fdeceb;
+  --gb-flag-line: #f5c4bf;
+
+  /* Scores against par, diverging around a grey par: reds under, blues over,
+     darker the further from par (checked with the dataviz palette validator). */
+  --gb-eagle: #a8322a;
+  --gb-birdie: #e0645a;
+  --gb-par: #9aa39e;
+  --gb-bogey: #5b9bd5;
+  --gb-double: #234f8c;
+
+  --gb-radius: 0.625rem;
+  --gb-radius-lg: 1rem;
+  --gb-shadow: 0 1px 2px rgba(16, 32, 24, 0.05), 0 4px 16px rgba(16, 32, 24, 0.05);
+  --gb-shadow-lift: 0 2px 6px rgba(16, 32, 24, 0.06), 0 12px 28px rgba(16, 32, 24, 0.10);
+
+  --bs-body-font-family: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", Roboto,
+                         "Helvetica Neue", Arial, sans-serif;
+  --bs-body-color: var(--gb-ink);
+  --bs-body-color-rgb: 23, 34, 28;
+  /* Components (cards, lists, inputs, menus) use this, so it stays white;
+     the page itself gets the grey and sky in the body rule below. */
+  --bs-body-bg: #fff;
+  --bs-emphasis-color: var(--gb-ink);
+  --bs-secondary-color: var(--gb-muted);
+  --bs-border-color: var(--gb-line);
+  --bs-border-radius: var(--gb-radius);
+  --bs-border-radius-sm: 0.5rem;
+  --bs-border-radius-lg: var(--gb-radius-lg);
+  --bs-border-radius-xl: 1.25rem;
+
+  --bs-success: var(--gb-green);
+  --bs-success-rgb: var(--gb-green-rgb);
+  --bs-success-text-emphasis: var(--gb-green-darker);
+  --bs-success-bg-subtle: var(--gb-green-soft);
+  --bs-success-border-subtle: var(--gb-green-line);
+
+  --bs-link-color: var(--gb-green);
+  --bs-link-color-rgb: var(--gb-green-rgb);
+  --bs-link-hover-color: var(--gb-green-darker);
+  --bs-link-hover-color-rgb: 14, 77, 47;
+  --bs-focus-ring-color: rgba(var(--gb-green-rgb), 0.25);
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  /* A little sky at the top of every page, fading into the fairway grey. */
+  background:
+    linear-gradient(180deg, #e3eef8 0, rgba(227, 238, 248, 0) 420px) no-repeat,
+    var(--gb-bg);
+}
+
+::selection {
+  background: rgba(var(--gb-green-rgb), 0.18);
+}
+
+a {
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+h1, .h1, h2, .h2, h3, .h3, .display-6 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+h4, .h4, h5, .h5, h6, .h6 {
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+/* --- Nav bar: light, sticky, current page highlighted -------------------- */
+
+.site-nav {
+  --bs-navbar-color: var(--gb-muted);
+  --bs-navbar-hover-color: var(--gb-ink);
+  --bs-navbar-active-color: var(--gb-green-darker);
+  --bs-navbar-brand-color: var(--gb-ink);
+  --bs-navbar-brand-hover-color: var(--gb-ink);
+  --bs-navbar-toggler-border-color: var(--gb-line-strong);
+  --bs-navbar-nav-link-padding-x: 0.75rem;
+  /* A soft wash from fairway green on the left to sky blue on the right,
+     a little see-through so the page shows under it as you scroll. */
+  background: linear-gradient(90deg, rgba(225, 241, 231, 0.9) 0%, rgba(233, 243, 240, 0.9) 50%,
+                              rgba(225, 237, 249, 0.9) 100%);
+  -webkit-backdrop-filter: saturate(180%) blur(12px);
+  backdrop-filter: saturate(180%) blur(12px);
+}
+/* A thin coloured line along the bottom edge: green, sky, then a touch of sand. */
+.site-nav::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(var(--gb-green-rgb), 0.55), rgba(var(--gb-sky-rgb), 0.5) 70%,
+                              rgba(212, 154, 31, 0.45));
+  pointer-events: none;
+}
+.site-nav .navbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.6rem;
+  background: linear-gradient(145deg, #23955e, var(--gb-green-dark));
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(16, 32, 24, 0.2);
+}
+.site-nav .navbar-nav {
+  --bs-nav-link-padding-x: 0.75rem;
+  gap: 0.15rem;
+}
+.site-nav .nav-link {
+  border-radius: 0.5rem;
+  font-weight: 500;
+}
+/* On the tinted bar, highlights are white so they still stand out. */
+.site-nav .nav-link:hover {
+  background: rgba(255, 255, 255, 0.6);
+}
+.site-nav .nav-link.active {
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(16, 32, 24, 0.08), inset 0 0 0 1px rgba(var(--gb-green-rgb), 0.15);
+  font-weight: 600;
+}
+.site-nav .navbar-toggler:focus {
+  box-shadow: 0 0 0 0.2rem rgba(var(--gb-green-rgb), 0.2);
+}
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  margin-right: 0.3rem;
+  border-radius: 50%;
+  background: var(--gb-sky-soft);
+  color: var(--gb-sky-ink);
+  box-shadow: inset 0 0 0 1px var(--gb-sky-line);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+@media (max-width: 991.98px) {
+  .site-nav .navbar-collapse {
+    padding: 0.5rem 0 0.75rem;
+  }
+}
+
+/* --- Surfaces: cards, panels, lists --------------------------------------- */
+
+.card {
+  --bs-card-border-color: var(--gb-line);
+  --bs-card-border-radius: var(--gb-radius-lg);
+  --bs-card-inner-border-radius: calc(var(--gb-radius-lg) - 1px);
+  --bs-card-cap-bg: transparent;
+  --bs-card-cap-padding-y: 0.75rem;
+}
+.shadow-sm {
+  box-shadow: var(--gb-shadow) !important;
+}
+.rounded-3 {
+  border-radius: var(--gb-radius-lg) !important;
+}
+/* Plain white panels (e.g. the welcome box) get the same edge as cards. */
+.bg-white.shadow-sm:not(.card):not(.list-group) {
+  border: 1px solid var(--gb-line);
+}
+.list-group {
+  --bs-list-group-border-color: var(--gb-line);
+  --bs-list-group-border-radius: var(--gb-radius-lg);
+  --bs-list-group-item-padding-y: 0.85rem;
+  --bs-list-group-item-padding-x: 1.1rem;
+  --bs-list-group-action-hover-bg: #f6f9f7;
+  --bs-list-group-action-active-bg: var(--gb-green-soft);
+  --bs-list-group-action-hover-color: var(--gb-ink);
+}
+.list-group-flush {
+  --bs-list-group-border-radius: 0;
+}
+
+/* The home page's welcome banner and the signed-out hero: fairway green
+   sweeping into sky blue, with a soft light in the top corner. */
+.welcome-panel,
+.hero {
+  background:
+    radial-gradient(60% 120% at 100% 0%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(120deg, #156b42 0%, #1a7f4e 35%, #22876f 60%, #2f7fc1 100%) !important;
+  border: 0 !important;
+  color: #fff;
+}
+.welcome-panel .text-muted,
+.hero .lead {
+  color: rgba(255, 255, 255, 0.86) !important;
+}
+.welcome-panel .text-body {
+  color: #fff !important;
+}
+.welcome-panel a:not(.btn) {
+  color: #fff;
+}
+.hero .lead {
+  max-width: 40rem;
+}
+/* On the banner the main button turns white so it stands off the green. */
+.welcome-panel .btn-success,
+.hero .btn-success {
+  --bs-btn-color: var(--gb-green-darker);
+  --bs-btn-bg: #fff;
+  --bs-btn-border-color: #fff;
+  --bs-btn-hover-color: var(--gb-green-darker);
+  --bs-btn-hover-bg: var(--gb-green-soft);
+  --bs-btn-hover-border-color: var(--gb-green-soft);
+  --bs-btn-active-color: var(--gb-green-darker);
+  --bs-btn-active-bg: #d5eadd;
+  --bs-btn-active-border-color: #d5eadd;
+}
+.hero .btn-outline-success {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: rgba(255, 255, 255, 0.6);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: rgba(255, 255, 255, 0.14);
+  --bs-btn-hover-border-color: #fff;
+}
+
+/* --- Buttons --------------------------------------------------------------- */
+
+.btn {
+  --bs-btn-font-weight: 600;
+  --bs-btn-padding-x: 1rem;
+  --bs-btn-border-radius: var(--gb-radius);
+}
+.btn-sm {
+  --bs-btn-padding-x: 0.7rem;
+  --bs-btn-border-radius: 0.5rem;
+}
+.btn-lg {
+  --bs-btn-padding-x: 1.3rem;
+  --bs-btn-padding-y: 0.65rem;
+  --bs-btn-font-size: 1.05rem;
+  --bs-btn-border-radius: 0.75rem;
+}
+.btn-success {
+  --bs-btn-bg: var(--gb-green);
+  --bs-btn-border-color: var(--gb-green);
+  --bs-btn-hover-bg: var(--gb-green-dark);
+  --bs-btn-hover-border-color: var(--gb-green-dark);
+  --bs-btn-active-bg: var(--gb-green-darker);
+  --bs-btn-active-border-color: var(--gb-green-darker);
+  --bs-btn-disabled-bg: var(--gb-green);
+  --bs-btn-disabled-border-color: var(--gb-green);
+  --bs-btn-focus-shadow-rgb: var(--gb-green-rgb);
+  box-shadow: 0 1px 2px rgba(16, 32, 24, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.btn-outline-success {
+  --bs-btn-color: var(--gb-green-dark);
+  --bs-btn-bg: #fff;
+  --bs-btn-border-color: var(--gb-green-line);
+  --bs-btn-hover-color: var(--gb-green-darker);
+  --bs-btn-hover-bg: var(--gb-green-soft);
+  --bs-btn-hover-border-color: var(--gb-green);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--gb-green);
+  --bs-btn-active-border-color: var(--gb-green);
+  --bs-btn-disabled-color: var(--gb-green);
+  --bs-btn-disabled-border-color: var(--gb-green-line);
+  --bs-btn-focus-shadow-rgb: var(--gb-green-rgb);
+}
+/* Sand gold, for the course picker and the favorite button. */
+.btn-gold,
+.btn-outline-warning {
+  --bs-btn-color: var(--gb-gold-ink);
+  --bs-btn-bg: var(--gb-gold-soft);
+  --bs-btn-border-color: var(--gb-gold-line);
+  --bs-btn-hover-color: #5c3e00;
+  --bs-btn-hover-bg: #fbe7b8;
+  --bs-btn-hover-border-color: var(--gb-gold);
+  --bs-btn-active-color: #3d2a00;
+  --bs-btn-active-bg: #f7d98f;
+  --bs-btn-active-border-color: var(--gb-gold);
+  --bs-btn-focus-shadow-rgb: 212, 154, 31;
+}
+.btn-warning {
+  --bs-btn-color: #3d2a00;
+  --bs-btn-bg: #f2b63c;
+  --bs-btn-border-color: #f2b63c;
+  --bs-btn-hover-color: #3d2a00;
+  --bs-btn-hover-bg: #e8a823;
+  --bs-btn-hover-border-color: #e8a823;
+  --bs-btn-active-color: #3d2a00;
+  --bs-btn-active-bg: #d99a1a;
+  --bs-btn-active-border-color: #d99a1a;
+  --bs-btn-focus-shadow-rgb: 212, 154, 31;
+}
+.text-warning {
+  color: var(--gb-gold) !important;
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--gb-ink);
+  --bs-btn-bg: #fff;
+  --bs-btn-border-color: var(--gb-line-strong);
+  --bs-btn-hover-color: var(--gb-ink);
+  --bs-btn-hover-bg: var(--gb-hover);
+  --bs-btn-hover-border-color: #bcc6c0;
+  --bs-btn-active-color: var(--gb-ink);
+  --bs-btn-active-bg: #e6ebe8;
+  --bs-btn-active-border-color: #bcc6c0;
+  --bs-btn-focus-shadow-rgb: 92, 104, 98;
+}
+
+/* --- Forms ------------------------------------------------------------------ */
+
+.form-label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.form-control,
+.form-select {
+  border-color: var(--gb-line-strong);
+}
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: var(--gb-green);
+  box-shadow: 0 0 0 0.2rem rgba(var(--gb-green-rgb), 0.18);
+}
+.form-check-input:checked {
+  background-color: var(--gb-green);
+  border-color: var(--gb-green);
+}
+
+/* --- Tables, badges, alerts, menus --------------------------------------- */
+
+.table {
+  --bs-table-bg: transparent;   /* sit on whatever is behind: a card or the box below */
+  --bs-table-border-color: var(--gb-line);
+  --bs-table-hover-bg: rgba(var(--gb-green-rgb), 0.04);
+}
+
+/* A table that isn't inside a card gets a white rounded box of its own,
+   with the table's outer borders dropped so the edges don't double up. */
+.table-responsive:not(.card .table-responsive) {
+  margin-bottom: 1rem;
+  background: #fff;
+  border: 1px solid var(--gb-line);
+  border-radius: var(--gb-radius-lg);
+  box-shadow: var(--gb-shadow);
+}
+.table-responsive:not(.card .table-responsive) > .table {
+  margin-bottom: 0 !important;
+}
+.table-responsive:not(.card .table-responsive) > .table > :not(caption) > * > :first-child {
+  padding-left: 0.9rem;
+  border-left-width: 0;
+}
+.table-responsive:not(.card .table-responsive) > .table > :not(caption) > * > :last-child {
+  padding-right: 0.9rem;
+  border-right-width: 0;
+}
+.table-responsive:not(.card .table-responsive) > .table > :first-child > tr:first-child {
+  border-top-width: 0;
+}
+.table-responsive:not(.card .table-responsive) > .table > :last-child > tr:last-child,
+.table-responsive:not(.card .table-responsive) > .table > :last-child > tr:last-child > * {
+  border-bottom-width: 0;
+}
+.table > thead th {
+  color: var(--gb-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.table-success {
+  --bs-table-color: var(--gb-ink);
+  --bs-table-bg: var(--gb-green-soft);
+  --bs-table-border-color: var(--gb-green-line);
+  --bs-table-striped-bg: var(--gb-green-soft);
+  --bs-table-hover-bg: #dcede3;
+}
+/* Whoever is winning a format: a gold row, and a gold line when it's decided. */
+.table > tbody > tr.row-leader > * {
+  --bs-table-bg: var(--gb-gold-soft);
+  --bs-table-color: var(--gb-ink);
+  border-color: var(--gb-gold-line);
+}
+.row-leader td:first-child {
+  color: var(--gb-gold-ink) !important;
+  font-weight: 700;
+}
+.text-winner {
+  color: var(--gb-gold-ink);
+}
+.card-header h3,
+.card-header .h6 {
+  font-weight: 700;
+}
+details > summary {
+  cursor: pointer;
+  color: var(--gb-green-dark);
+  font-weight: 500;
+}
+
+.badge {
+  --bs-badge-font-weight: 600;
+  --bs-badge-padding-x: 0.6em;
+  --bs-badge-border-radius: 999px;
+  letter-spacing: 0.01em;
+}
+.badge.text-bg-success {
+  background-color: var(--gb-green-soft) !important;
+  color: var(--gb-green-darker) !important;
+  box-shadow: inset 0 0 0 1px var(--gb-green-line);
+}
+.badge.text-bg-light,
+.badge.text-bg-secondary {
+  background-color: var(--gb-hover) !important;
+  color: var(--gb-muted) !important;
+  box-shadow: inset 0 0 0 1px var(--gb-line);
+}
+/* Game status: live games in sky blue with a pulsing dot, finished in green. */
+.badge-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  background-color: var(--gb-sky-soft);
+  color: var(--gb-sky-ink);
+  box-shadow: inset 0 0 0 1px var(--gb-sky-line);
+}
+.badge-live::before {
+  content: "";
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: var(--gb-sky);
+  box-shadow: 0 0 0 0 rgba(var(--gb-sky-rgb), 0.5);
+  animation: live-pulse 2s ease-out infinite;
+}
+@keyframes live-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(var(--gb-sky-rgb), 0.5); }
+  70%, 100% { box-shadow: 0 0 0 0.45em rgba(var(--gb-sky-rgb), 0); }
+}
+.badge-done {
+  background-color: var(--gb-green-soft);
+  color: var(--gb-green-darker);
+  box-shadow: inset 0 0 0 1px var(--gb-green-line);
+}
+
+.alert {
+  --bs-alert-border-radius: var(--gb-radius);
+  box-shadow: var(--gb-shadow);
+}
+.alert-info {
+  --bs-alert-color: var(--gb-sky-ink);
+  --bs-alert-bg: var(--gb-sky-soft);
+  --bs-alert-border-color: var(--gb-sky-line);
+}
+.alert-warning {
+  --bs-alert-color: var(--gb-gold-ink);
+  --bs-alert-bg: var(--gb-gold-soft);
+  --bs-alert-border-color: var(--gb-gold-line);
+}
+.alert-danger {
+  --bs-alert-color: var(--gb-flag-ink);
+  --bs-alert-bg: var(--gb-flag-soft);
+  --bs-alert-border-color: var(--gb-flag-line);
+}
+
+.dropdown-menu {
+  --bs-dropdown-border-color: var(--gb-line);
+  --bs-dropdown-border-radius: 0.75rem;
+  --bs-dropdown-padding-x: 0.35rem;
+  --bs-dropdown-link-hover-bg: var(--gb-hover);
+  --bs-dropdown-link-active-bg: var(--gb-green);
+  box-shadow: var(--gb-shadow-lift);
+}
+.dropdown-item {
+  border-radius: 0.5rem;
+}
+
+/* --- Motion ------------------------------------------------------------------ */
+
+.btn,
+.nav-link,
+.list-group-item-action,
+.form-control,
+.form-select {
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .nav-link,
+  .list-group-item-action,
+  .form-control,
+  .form-select {
+    transition: none;
+  }
+  .badge-live::before {
+    animation: none;
+  }
+}
+
+/* --- Score entry ------------------------------------------------------------ */
+
+/* The hole number at the top of the score card: sky fading into the card. */
+.hole-head {
+  background: linear-gradient(180deg, var(--gb-sky-soft), #fff);
+  border-top-left-radius: var(--bs-card-inner-border-radius);
+  border-top-right-radius: var(--bs-card-inner-border-radius);
+}
 
 /* Bigger touch targets for score entry on a phone. */
 .btn-stepper {
@@ -26,10 +582,10 @@
   line-height: 1.5em;
   text-align: center;
 }
-.score-birdie { border: 1.5px solid #198754; border-radius: 50%; }
-.score-eagle { border: 1.5px solid #198754; border-radius: 50%; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #198754; }
-.score-bogey { border: 1.5px solid #6c757d; }
-.score-double { border: 1.5px solid #6c757d; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #6c757d; }
+.score-birdie { border: 1.5px solid var(--gb-birdie); border-radius: 50%; }
+.score-eagle { border: 1.5px solid var(--gb-eagle); border-radius: 50%; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--gb-eagle); }
+.score-bogey { border: 1.5px solid var(--gb-bogey); border-radius: 2px; }
+.score-double { border: 1.5px solid var(--gb-double); border-radius: 2px; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--gb-double); }
 
 /* Full-card editing grid: narrow number boxes. */
 .card-input {
@@ -46,14 +602,38 @@
   -moz-appearance: textfield;
 }
 
-/* Stats page: number tiles. Big numbers keep proportional figures. */
+/* Stats page: number tiles, each with its own accent. Big numbers keep
+   proportional figures and stay in the text colour. */
+.stat-tile {
+  --tile: var(--gb-green);
+  --tile-ink: var(--gb-green-darker);
+  --tile-soft: var(--gb-green-soft);
+  background: linear-gradient(160deg, var(--tile-soft) 0%, #fff 60%);
+  border-radius: var(--bs-card-inner-border-radius);
+}
+.tile-sky { --tile: var(--gb-sky); --tile-ink: var(--gb-sky-ink); --tile-soft: var(--gb-sky-soft); }
+.tile-gold { --tile: var(--gb-gold); --tile-ink: var(--gb-gold-ink); --tile-soft: var(--gb-gold-soft); }
+.tile-flag { --tile: var(--gb-flag); --tile-ink: var(--gb-flag-ink); --tile-soft: var(--gb-flag-soft); }
 .stat-label {
-  color: var(--bs-secondary-color);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--tile-ink, var(--bs-secondary-color));
   font-size: 0.875rem;
+  font-weight: 600;
+}
+.stat-label::before {
+  content: "";
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--tile, var(--gb-green));
 }
 .stat-value {
   font-size: 2rem;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   line-height: 1.2;
 }
 .stat-note {
@@ -79,15 +659,21 @@ table.numbers td.text-end,
   display: block;
   height: 8px;
   border-radius: 4px;
-  background: var(--bs-success-bg-subtle);
+  background: var(--meter-track, var(--bs-success-bg-subtle));
   overflow: hidden;
 }
 .meter-fill {
   display: block;
   height: 100%;
   border-radius: 4px;
-  background: var(--bs-success);
+  background: var(--meter, var(--bs-success));
 }
+/* Scoring bars use the score colours: reds under par, grey par, blues over. */
+.meter-eagle { --meter: var(--gb-eagle); --meter-track: var(--gb-flag-soft); }
+.meter-birdie { --meter: var(--gb-birdie); --meter-track: var(--gb-flag-soft); }
+.meter-par { --meter: var(--gb-par); --meter-track: #eef1ef; }
+.meter-bogey { --meter: var(--gb-bogey); --meter-track: var(--gb-sky-soft); }
+.meter-double { --meter: var(--gb-double); --meter-track: var(--gb-sky-soft); }
 .meter-figure {
   text-align: right;
   font-size: 0.875rem;

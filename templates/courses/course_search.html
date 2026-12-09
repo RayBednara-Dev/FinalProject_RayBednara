@@ -63,7 +63,7 @@
         {% endfor %}
       </div>
     {% else %}
-      <p class="text-muted">GolfCourseAPI found nothing for "{{ q }}". Try a shorter name or the town.</p>
+      <p class="text-muted">GolfCourseAPI found nothing for "{{ q }}". It searches course and club names only, so try a shorter part of the name (e.g. "smoky hill" rather than the full club name).</p>
     {% endif %}
   {% elif local and not error %}
     <p class="text-muted">

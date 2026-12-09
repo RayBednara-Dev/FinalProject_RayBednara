@@ -24,7 +24,7 @@
 {% else %}
   <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
-      <div class="card shadow-sm h-100"><div class="card-body stat-tile">
+      <div class="card shadow-sm h-100"><div class="card-body stat-tile tile-sky">
         <div class="stat-label">Rounds</div>
         <div class="stat-value">{{ stats.rounds|length }}</div>
         <div class="stat-note">{{ stats.holes_played }} holes played</div>
@@ -39,7 +39,7 @@
       </div></div>
     </div>
     <div class="col-6 col-lg-3">
-      <div class="card shadow-sm h-100"><div class="card-body stat-tile">
+      <div class="card shadow-sm h-100"><div class="card-body stat-tile tile-flag">
         <div class="stat-label">Best {{ group.holes }}</div>
         <div class="stat-value">{{ group.best.gross }}</div>
         <div class="stat-note">
@@ -50,7 +50,7 @@
     </div>
     {% endwith %}
     <div class="col-6 col-lg-3">
-      <div class="card shadow-sm h-100"><div class="card-body stat-tile">
+      <div class="card shadow-sm h-100"><div class="card-body stat-tile tile-gold">
         <div class="stat-label">Format wins</div>
         <div class="stat-value">{{ stats.total_wins }}</div>
         <div class="stat-note">
@@ -71,7 +71,7 @@
         <div class="card-body">
           <ul class="meter-list list-unstyled mb-0">
             {% for key, label, count, percent in stats.scoring %}
-              <li class="meter-row" title="{{ label }}: {{ count }} hole{{ count|pluralize }} ({{ percent|floatformat:1 }}%)">
+              <li class="meter-row meter-{{ key }}" title="{{ label }}: {{ count }} hole{{ count|pluralize }} ({{ percent|floatformat:1 }}%)">
                 <span class="meter-name">{{ label }}</span>
                 <span class="meter-track" aria-hidden="true">
                   <span class="meter-fill" style="width: {{ percent|floatformat:1 }}%"></span>

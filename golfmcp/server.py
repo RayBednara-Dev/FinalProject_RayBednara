@@ -136,7 +136,8 @@ async def whoami() -> dict:
 
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=True))
 async def search_courses(
-    query: Annotated[str, Field(description='Part of the club or course name, or the town, e.g. "smoky hill".')],
+    query: Annotated[str, Field(description='Part of the course or club name, e.g. "smoky hill". GolfCourseAPI '
+                                            'searches names only, not towns or states.')],
     search_golfcourseapi: Annotated[bool, Field(
         description='Also search GolfCourseAPI (uses 1 daily request unless searched in the last week). '
                     'Happens automatically when no saved course matches.')] = False,

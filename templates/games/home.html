@@ -3,9 +3,9 @@
 
 {% block content %}
 {% if user.is_authenticated %}
-<div class="p-4 mb-4 bg-white rounded-3 shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-3">
+<div class="welcome-panel p-4 mb-4 bg-white rounded-3 shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-3">
   <div>
-    <h1 class="h3 fw-semibold mb-1">Welcome back, {{ profile.display_name }}</h1>
+    <h1 class="h3 mb-1">Welcome back, {{ profile.display_name }}</h1>
     <p class="mb-0 text-muted">
       Handicap index: <strong class="text-body">{{ profile.handicap_index|handicap }}</strong>
       · <a href="{% url 'profile' %}">update</a>
@@ -13,7 +13,7 @@
   </div>
   <div class="d-flex flex-wrap gap-2">
     <a class="btn btn-success btn-lg" href="{% url 'game_new_course' %}">+ New game</a>
-    <a class="btn btn-outline-success btn-lg" href="{% url 'pick_course' %}">🎲 Pick a course</a>
+    <a class="btn btn-gold btn-lg" href="{% url 'pick_course' %}">🎲 Pick a course</a>
   </div>
 </div>
 
@@ -41,8 +41,8 @@
   </div>
 </div>
 {% else %}
-<div class="p-4 p-md-5 mb-4 bg-white rounded-3 shadow-sm">
-  <h1 class="display-6 fw-semibold">Golf Buddies</h1>
+<div class="hero p-4 p-md-5 mb-4 bg-white rounded-3 shadow-sm">
+  <h1 class="display-6">Golf Buddies</h1>
   <p class="lead">
     Set up a game with your friends, pick a course, keep score hole by hole,
     and let the app work out who won: stroke play, skins, Stableford, Nassau,

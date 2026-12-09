@@ -20,8 +20,8 @@
     </nav>
 
     <div class="card shadow-sm">
-      <div class="card-body text-center pb-2">
-        <div class="display-6 fw-semibold">Hole {{ hole.number }}</div>
+      <div class="card-body hole-head text-center pb-3">
+        <div class="display-6">Hole {{ hole.number }}</div>
         <div class="text-muted">
           Par {{ hole.par }}
           {% if hole.yardage %} · {{ hole.yardage }} yds{% endif %}

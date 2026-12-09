@@ -13,9 +13,9 @@
     </div>
     <div class="small mt-1">
       {% if game.status == 'finished' %}
-        <span class="badge text-bg-secondary">Finished</span>
+        <span class="badge badge-done">Finished</span>
       {% elif game.status == 'in_progress' %}
-        <span class="badge text-bg-success">In progress</span>
+        <span class="badge badge-live">In progress</span>
       {% else %}
         <span class="badge text-bg-light border">Not started</span>
       {% endif %}

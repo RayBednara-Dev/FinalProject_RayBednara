@@ -8,7 +8,7 @@
         {% if game.players.all %} · {% for p in game.players.all %}{{ p.short_name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}
       </div>
     </div>
-    {% if game.status == 'in_progress' %}<span class="badge text-bg-success">In progress</span>
+    {% if game.status == 'in_progress' %}<span class="badge badge-live">In progress</span>
     {% elif game.status == 'setup' %}<span class="badge text-bg-light border">Not started</span>{% endif %}
   </div>
 </a>
