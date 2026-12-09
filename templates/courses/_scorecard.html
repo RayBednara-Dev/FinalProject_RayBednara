@@ -1,0 +1,40 @@
+{% comment %}
+  Scorecard for one tee: one table per nine with yardage, par and stroke index.
+  Needs `tee` (a TeeBox with holes prefetched).
+{% endcomment %}
+{% with nines=tee.nines %}
+{% if nines %}
+  {% for nine in nines %}
+  <div class="table-responsive">
+    <table class="table table-sm table-bordered text-center scorecard mb-2">
+      <thead class="table-success">
+        <tr>
+          <th class="text-start">Hole</th>
+          {% for hole in nine.holes %}<th>{{ hole.number }}</th>{% endfor %}
+          <th>{{ nine.label }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th class="text-start fw-normal text-muted">Yards</th>
+          {% for hole in nine.holes %}<td>{{ hole.yardage|default:"–" }}</td>{% endfor %}
+          <td class="fw-semibold">{{ nine.yards }}</td>
+        </tr>
+        <tr>
+          <th class="text-start">Par</th>
+          {% for hole in nine.holes %}<td>{{ hole.par }}</td>{% endfor %}
+          <td class="fw-semibold">{{ nine.par }}</td>
+        </tr>
+        <tr>
+          <th class="text-start fw-normal text-muted">Hcp</th>
+          {% for hole in nine.holes %}<td class="text-muted">{{ hole.handicap|default:"–" }}</td>{% endfor %}
+          <td></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  {% endfor %}
+{% else %}
+  <p class="text-muted mb-0">GolfCourseAPI has no hole-by-hole data for this tee.</p>
+{% endif %}
+{% endwith %}

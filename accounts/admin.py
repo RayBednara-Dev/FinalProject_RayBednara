@@ -13,7 +13,8 @@ from .models import Profile
 class ProfileInline(admin.StackedInline):
     model = Profile
     can_delete = False
-    fields = ['handicap_index']
+    fields = ['handicap_index', 'favorite_courses']
+    filter_horizontal = ['favorite_courses']
 
 
 class UserAdmin(BaseUserAdmin):

@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}Search courses · Golf Buddies{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3">Search courses</h1>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    {% include 'courses/_search_form.html' %}
+    <div class="form-text">GolfCourseAPI requests left today: <strong>{{ requests_left }}</strong></div>
+  </div>
+</div>
+
+{% if error %}
+  <div class="alert alert-warning" role="alert">{{ error }}</div>
+{% endif %}
+
+{% if q %}
+  {% if local %}
+    <h2 class="h5">Already in Golf Buddies</h2>
+    <div class="list-group shadow-sm mb-4">
+      {% for course in local %}{% include 'courses/_course_row.html' %}{% endfor %}
+    </div>
+  {% endif %}
+
+  {% if remote %}
+    <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-2">
+      <h2 class="h5 mb-0">From GolfCourseAPI</h2>
+      <span class="small text-muted">
+        {% if remote.from_cache %}
+          Saved search from {{ remote.fetched_at|timesince }} ago ·
+          <a href="?q={{ q|urlencode }}&refresh=1">refresh (uses 1 request)</a>
+        {% else %}
+          Fresh results
+        {% endif %}
+      </span>
+    </div>
+    {% if remote.results %}
+      <div class="list-group shadow-sm">
+        {% for result in remote.results %}
+          <div class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+              <div class="fw-semibold">{{ result.display_name }}</div>
+              <div class="small text-muted">
+                {{ result.city }}{% if result.state %}, {{ result.state }}{% endif %}{% if result.country %} · {{ result.country }}{% endif %}
+                {% if result.male_tees is not None or result.female_tees is not None %}
+                  · {{ result.male_tees|default:0 }} men's / {{ result.female_tees|default:0 }} women's tees
+                {% endif %}
+              </div>
+            </div>
+            {% if result.local_pk %}
+              <a class="btn btn-sm btn-outline-success" href="{% url 'course_detail' result.local_pk %}">View</a>
+            {% else %}
+              <form method="post" action="{% url 'course_import' %}">
+                {% csrf_token %}
+                <input type="hidden" name="api_id" value="{{ result.api_id }}">
+                <input type="hidden" name="q" value="{{ q }}">
+                <button class="btn btn-sm btn-success" type="submit" title="Uses 1 GolfCourseAPI request">Add &amp; view</button>
+              </form>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-muted">GolfCourseAPI found nothing for "{{ q }}". Try a shorter name or the town.</p>
+    {% endif %}
+  {% elif local and not error %}
+    <p class="text-muted">
+      Not the one? <a href="?q={{ q|urlencode }}&remote=1">Search GolfCourseAPI for more</a>.
+    </p>
+  {% endif %}
+{% endif %}
+{% endblock %}

@@ -40,6 +40,9 @@ class Profile(models.Model):
         ],
         help_text='Your handicap index. Enter a plus handicap with a + sign, e.g. +2.3.',
     )
+    favorite_courses = models.ManyToManyField(
+        'courses.Course', blank=True, related_name='favorited_by'
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}Pick a course · Golf Buddies{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6 text-center">
+    <h1 class="h3 mb-4">🎲 Where are we playing?</h1>
+
+    {% if pick %}
+      <div class="card shadow-sm mb-3">
+        <div class="card-body p-4">
+          <div class="text-muted small text-uppercase mb-1">Today's course</div>
+          <h2 class="h4 mb-1">{{ pick.display_name }}</h2>
+          <div class="text-muted mb-3">{{ pick.location_display }}</div>
+          <a class="btn btn-success" href="{{ pick.get_absolute_url }}">View course</a>
+        </div>
+      </div>
+      {% if favorite_count > 1 %}
+        <a class="btn btn-outline-success" href="?last={{ pick.pk }}">Pick again</a>
+      {% endif %}
+      <p class="small text-muted mt-3">Picked at random from your {{ favorite_count }} favorite course{{ favorite_count|pluralize }}.</p>
+    {% else %}
+      <p class="text-muted">
+        The picker chooses from your favorite courses, and you don't have any yet.
+      </p>
+      <a class="btn btn-success" href="{% url 'course_list' %}">Find courses to favorite</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

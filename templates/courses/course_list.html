@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Courses · Golf Buddies{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">Courses</h1>
+  <a class="btn btn-outline-success" href="{% url 'pick_course' %}">🎲 Pick a course for me</a>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <h2 class="h6 text-muted text-uppercase mb-2">Find a course</h2>
+    {% include 'courses/_search_form.html' %}
+    <div class="form-text">Courses already in Golf Buddies show first; anything new is looked up on GolfCourseAPI.</div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <h2 class="h5">★ Your favorites</h2>
+    {% if favorites %}
+      <div class="list-group shadow-sm">
+        {% for course in favorites %}{% include 'courses/_course_row.html' %}{% endfor %}
+      </div>
+    {% else %}
+      <p class="text-muted">
+        No favorites yet. Open a course and tap <strong>☆ Favorite</strong>; the course picker chooses from this list.
+      </p>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-7">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h2 class="h5 mb-0">All courses in Golf Buddies</h2>
+      <form method="get" class="d-flex gap-1">
+        <input class="form-control form-control-sm" type="search" name="q" value="{{ q }}" placeholder="Filter" aria-label="Filter courses">
+      </form>
+    </div>
+    {% if courses %}
+      <div class="list-group shadow-sm">
+        {% for course in courses %}{% include 'courses/_course_row.html' %}{% endfor %}
+      </div>
+    {% elif q %}
+      <p class="text-muted">No saved course matches "{{ q }}". <a href="{% url 'course_search' %}?q={{ q|urlencode }}">Search GolfCourseAPI</a>.</p>
+    {% else %}
+      <p class="text-muted">No courses yet. Search above to add the first one.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
