@@ -1,12 +1,25 @@
 {% extends 'base.html' %}
+{% load golf %}
 
 {% block content %}
+{% if user.is_authenticated %}
+<div class="p-4 p-md-5 mb-4 bg-white rounded-3 shadow-sm">
+  <h1 class="h3 fw-semibold mb-2">Welcome back, {{ profile.display_name }}</h1>
+  <p class="mb-0 text-muted">
+    Handicap index: <strong class="text-body">{{ profile.handicap_index|handicap }}</strong>
+    · <a href="{% url 'profile' %}">update</a>
+  </p>
+</div>
+{% else %}
 <div class="p-4 p-md-5 mb-4 bg-white rounded-3 shadow-sm">
   <h1 class="display-6 fw-semibold">Golf Buddies</h1>
-  <p class="lead mb-0">
+  <p class="lead">
     Set up a game with your friends, pick a course, keep score hole by hole,
     and let the app work out who won: stroke play, skins, Stableford, Nassau,
     Wolf, best ball, scramble and more.
   </p>
+  <a class="btn btn-success btn-lg me-2" href="{% url 'register' %}">Create an account</a>
+  <a class="btn btn-outline-success btn-lg" href="{% url 'login' %}">Log in</a>
 </div>
+{% endif %}
 {% endblock %}

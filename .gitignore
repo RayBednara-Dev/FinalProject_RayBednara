@@ -17,6 +17,9 @@ db.sqlite3-journal
 staticfiles/
 *.log
 
+# Claude Code local tooling (dev-server launcher, local settings)
+.claude/
+
 # Editors / OS
 .vscode/
 .idea/

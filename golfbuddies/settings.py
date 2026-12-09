@@ -111,6 +111,13 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 
+# --- Authentication ---------------------------------------------------------
+
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = 'home'
+LOGOUT_REDIRECT_URL = 'home'
+
+
 # --- Internationalization ---------------------------------------------------
 
 LANGUAGE_CODE = 'en-us'
