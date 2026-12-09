@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% load static golf %}
+
+{% block title %}{{ game.display_name }} · Golf Buddies{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-1">{{ game.display_name }}</h1>
+    <div class="text-muted">
+      <a href="{{ game.course.get_absolute_url }}">{{ game.course.display_name }}</a>
+      · {{ game.tee.tee_name }} tees · {{ game.holes_label }} · {{ game.date|date:"D, M j, Y" }}
+    </div>
+    <div class="small mt-1">
+      {% if game.status == 'finished' %}
+        <span class="badge text-bg-secondary">Finished</span>
+      {% elif game.status == 'in_progress' %}
+        <span class="badge text-bg-success">In progress</span>
+      {% else %}
+        <span class="badge text-bg-light border">Not started</span>
+      {% endif %}
+      {% if game.created_by %}<span class="text-muted ms-1">Set up by {{ game.created_by.get_full_name|default:game.created_by.username }}</span>{% endif %}
+    </div>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    {% if can_score and next_hole %}
+      <a class="btn btn-success" href="{% url 'hole_entry' game.pk next_hole %}">
+        {% if game.status == 'setup' %}Start scoring{% else %}Enter scores · hole {{ next_hole }}{% endif %}
+      </a>
+    {% endif %}
+    {% if can_score %}
+      <a class="btn btn-outline-success" href="{% url 'scorecard_edit' game.pk %}">Edit card</a>
+    {% endif %}
+    {% if can_manage %}
+      <div class="dropdown">
+        <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Manage</button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          {% if game.status != 'finished' %}
+            <li><a class="dropdown-item" href="{% url 'game_edit' game.pk %}">Edit setup</a></li>
+            <li>
+              <form method="post" action="{% url 'game_finish' game.pk %}">
+                {% csrf_token %}<button class="dropdown-item" type="submit">Finish game</button>
+              </form>
+            </li>
+          {% else %}
+            <li>
+              <form method="post" action="{% url 'game_reopen' game.pk %}">
+                {% csrf_token %}<button class="dropdown-item" type="submit">Reopen game</button>
+              </form>
+            </li>
+          {% endif %}
+          <li><hr class="dropdown-divider"></li>
+          <li>
+            <form method="post" action="{% url 'game_delete' game.pk %}"
+                  onsubmit="return confirm('Delete this game and all its scores? This can\'t be undone.');">
+              {% csrf_token %}<button class="dropdown-item text-danger" type="submit">Delete game</button>
+            </form>
+          </li>
+        </ul>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5 order-lg-2">
+    <h2 class="h5">Leaderboards</h2>
+    <div id="leaderboards"
+         {% if game.status != 'finished' %}data-refresh-url="{% url 'game_leaderboard' game.pk %}"{% endif %}>
+      {% include 'games/_leaderboards.html' %}
+    </div>
+  </div>
+
+  <div class="col-lg-7 order-lg-1">
+    <h2 class="h5">Scorecard</h2>
+    {% include 'games/_game_scorecard.html' %}
+
+    <h2 class="h5 mt-4">Players</h2>
+    <div class="table-responsive">
+      <table class="table table-sm bg-white align-middle">
+        <thead><tr><th>Player</th><th class="text-end">Index</th><th class="text-end">Course hcp</th><th>Team</th></tr></thead>
+        <tbody>
+          {% for player in players %}
+            <tr>
+              <td>
+                {{ player.name }}
+                {% if player.is_guest %}<span class="badge text-bg-light border">guest</span>
+                {% else %}<span class="text-muted small">@{{ player.user.username }}</span>{% endif %}
+              </td>
+              <td class="text-end">{{ player.handicap_display }}</td>
+              <td class="text-end">{{ player.course_handicap|course_hcp }}</td>
+              <td>{% if player.team %}Team {{ player.team.name }}{% else %}<span class="text-muted">–</span>{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if game.notes %}<p class="text-muted small"><strong>Notes:</strong> {{ game.notes|linebreaksbr }}</p>{% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/leaderboard.js' %}"></script>
+{% endblock %}

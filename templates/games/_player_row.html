@@ -1,0 +1,24 @@
+{% comment %} One player line in the game setup formset. Needs `pform`. {% endcomment %}
+<div class="player-row border rounded-3 bg-white p-2 mb-2">
+  {{ pform.player_id }}
+  <div class="row g-2 align-items-start">
+    <div class="col-12 col-md-6">
+      <label class="form-label small mb-1" for="{{ pform.player.id_for_label }}">Player</label>
+      {{ pform.player }}
+      {% for error in pform.player.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+    </div>
+    <div class="col-5 col-md-2">
+      <label class="form-label small mb-1" for="{{ pform.handicap_index.id_for_label }}">Index</label>
+      {{ pform.handicap_index }}
+      {% for error in pform.handicap_index.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+    </div>
+    <div class="col-5 col-md-3">
+      <label class="form-label small mb-1" for="{{ pform.team.id_for_label }}">Team</label>
+      {{ pform.team }}
+    </div>
+    <div class="col-2 col-md-1 text-center">
+      <label class="form-label small mb-1 d-block" for="{{ pform.DELETE.id_for_label }}">Remove</label>
+      {{ pform.DELETE }}
+    </div>
+  </div>
+</div>

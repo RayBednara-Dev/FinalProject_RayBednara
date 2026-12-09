@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit card · {{ game.display_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <a class="small" href="{{ game.get_absolute_url }}">← {{ game.display_name }}</a>
+    <h1 class="h4 mb-0">Edit the whole card</h1>
+  </div>
+</div>
+
+<form method="post">
+  {% csrf_token %}
+  <div class="table-responsive mb-3">
+    <table class="table table-sm table-bordered text-center align-middle scorecard bg-white">
+      <thead class="table-success">
+        <tr>
+          <th class="text-start">Hole</th>
+          {% for hole in scorecard.holes %}<th>{{ hole.number }}</th>{% endfor %}
+        </tr>
+        <tr class="small fw-normal">
+          <th class="text-start fw-normal">Par</th>
+          {% for hole in scorecard.holes %}<th class="fw-normal">{{ hole.par }}</th>{% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in scorecard.rows %}
+          <tr>
+            <th class="text-start text-nowrap">{{ row.name }}</th>
+            {% for cell in row.cells %}
+              <td class="p-1">
+                <input class="form-control form-control-sm text-center px-1 card-input" type="number"
+                       inputmode="numeric" min="1" max="20" name="s-{{ row.id }}-{{ cell.hole }}"
+                       value="{{ cell.strokes|default_if_none:'' }}" aria-label="{{ row.name }}, hole {{ cell.hole }}">
+              </td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="d-flex gap-2">
+    <button class="btn btn-success" type="submit">Save card</button>
+    <a class="btn btn-outline-secondary" href="{{ game.get_absolute_url }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

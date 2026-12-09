@@ -1,0 +1,39 @@
+{% comment %} Every format's results for a game. Needs `results` (FormatResult list). {% endcomment %}
+{% for result in results %}
+  <div class="card shadow-sm mb-3">
+    <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-baseline gap-2">
+      <h3 class="h6 mb-0">{{ result.name }}</h3>
+      <span class="small {% if result.complete and result.winners %}text-success fw-semibold{% else %}text-muted{% endif %}">
+        {% if result.complete and result.winners %}🏆 {% endif %}{{ result.summary }}
+      </span>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle mb-0 scorecard">
+        <thead>
+          <tr>
+            <th class="ps-3" style="width: 3rem;">Pos</th>
+            <th>Player</th>
+            {% for column in result.columns %}<th class="text-end">{{ column }}</th>{% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in result.rows %}
+            <tr{% if row.highlight %} class="table-success"{% endif %}>
+              <td class="ps-3 text-muted">{{ row.position }}</td>
+              <td class="fw-semibold">{{ row.name }}</td>
+              {% for cell in row.cells %}<td class="text-end">{{ cell }}</td>{% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if result.hole_notes or result.notes %}
+      <div class="card-body py-2 small text-muted">
+        {% for hole_number, text in result.hole_notes %}<div>Hole {{ hole_number }}: {{ text }}</div>{% endfor %}
+        {% for note in result.notes %}<div>{{ note }}</div>{% endfor %}
+      </div>
+    {% endif %}
+  </div>
+{% empty %}
+  <p class="text-muted">No formats chosen for this game.</p>
+{% endfor %}

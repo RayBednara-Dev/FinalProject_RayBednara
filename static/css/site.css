@@ -14,6 +14,33 @@
   white-space: nowrap;
 }
 
+/* Scorecard marks: circles under par, squares over par. */
+.score {
+  display: inline-block;
+  min-width: 1.6em;
+  line-height: 1.5em;
+  text-align: center;
+}
+.score-birdie { border: 1.5px solid #198754; border-radius: 50%; }
+.score-eagle { border: 1.5px solid #198754; border-radius: 50%; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #198754; }
+.score-bogey { border: 1.5px solid #6c757d; }
+.score-double { border: 1.5px solid #6c757d; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #6c757d; }
+
+/* Full-card editing grid: narrow number boxes. */
+.card-input {
+  min-width: 2.6rem;
+}
+
+/* Hide the number spinners; the − / + buttons do that job. */
+.stepper input::-webkit-outer-spin-button,
+.stepper input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.stepper input[type=number] {
+  -moz-appearance: textfield;
+}
+
 @media (max-width: 576px) {
   .scorecard {
     font-size: 0.8rem;

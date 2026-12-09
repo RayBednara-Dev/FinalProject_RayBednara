@@ -1,0 +1,14 @@
+{% comment %} One game in a list-group. Needs `game`. {% endcomment %}
+<a href="{{ game.get_absolute_url }}" class="list-group-item list-group-item-action">
+  <div class="d-flex justify-content-between align-items-start gap-2">
+    <div>
+      <div class="fw-semibold">{{ game.display_name }}</div>
+      <div class="small text-muted">
+        {% if game.name %}{{ game.course.display_name }} · {% endif %}{{ game.date|date:"M j, Y" }}
+        {% if game.players.all %} · {% for p in game.players.all %}{{ p.short_name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}
+      </div>
+    </div>
+    {% if game.status == 'in_progress' %}<span class="badge text-bg-success">In progress</span>
+    {% elif game.status == 'setup' %}<span class="badge text-bg-light border">Not started</span>{% endif %}
+  </div>
+</a>

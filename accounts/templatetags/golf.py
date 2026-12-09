@@ -16,3 +16,12 @@ register = template.Library()
 def handicap(value):
     """{{ profile.handicap_index|handicap }} -> '12.4', '+2.3' or '—'."""
     return format_handicap(value)
+
+
+@register.filter
+def course_hcp(value):
+    """A whole-number course handicap in golf notation: 15, 0, +2 (or '–' if unknown)."""
+    if value is None or value == '':
+        return '–'
+    value = int(value)
+    return f'+{abs(value)}' if value < 0 else str(value)

@@ -9,6 +9,7 @@ Secrets and machine-specific values are read from the environment (or a local
 .env file, see .env.example) so nothing sensitive is committed to git.
 """
 import os
+import sys
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
@@ -109,6 +110,11 @@ AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator'},
     {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]
+
+# The test suite creates lots of users; a fast (insecure) hasher keeps it quick.
+# Only ever used while running `manage.py test`.
+if len(sys.argv) > 1 and sys.argv[1] == 'test':
+    PASSWORD_HASHERS = ['django.contrib.auth.hashers.MD5PasswordHasher']
 
 
 # --- Authentication ---------------------------------------------------------

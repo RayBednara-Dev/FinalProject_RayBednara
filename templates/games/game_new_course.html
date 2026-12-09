@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}New game · Golf Buddies{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3">New game: where are you playing?</h1>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    {% if recent_courses %}
+      <h2 class="h5">Played recently</h2>
+      <div class="list-group shadow-sm mb-4">
+        {% for course in recent_courses %}
+          <a class="list-group-item list-group-item-action" href="{% url 'game_new' course.pk %}">
+            <span class="fw-semibold">{{ course.display_name }}</span>
+            <span class="d-block small text-muted">{{ course.location_display }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <h2 class="h5">★ Favorites</h2>
+    {% if favorites %}
+      <div class="list-group shadow-sm mb-4">
+        {% for course in favorites %}
+          <a class="list-group-item list-group-item-action" href="{% url 'game_new' course.pk %}">
+            <span class="fw-semibold">{{ course.display_name }}</span>
+            <span class="d-block small text-muted">{{ course.location_display }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-muted">No favorites yet.</p>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card shadow-sm mb-3">
+      <div class="card-body">
+        <h2 class="h6">Any course in Golf Buddies</h2>
+        {% if all_courses %}
+          <form method="get" class="d-flex gap-2">
+            <select class="form-select" name="course" aria-label="Course">
+              {% for course in all_courses %}<option value="{{ course.pk }}">{{ course.display_name }}</option>{% endfor %}
+            </select>
+            <button class="btn btn-success" type="submit">Next</button>
+          </form>
+        {% else %}
+          <p class="text-muted mb-0">No courses saved yet.</p>
+        {% endif %}
+      </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-outline-success" href="{% url 'course_search' %}">Find a new course</a>
+      <a class="btn btn-outline-success" href="{% url 'pick_course' %}">🎲 Pick one for us</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -13,6 +13,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from accounts.views import get_profile
+from games.services import recently_played_course_ids
 
 from . import services
 from .client import GolfCourseAPIError
@@ -125,16 +126,36 @@ def favorite_toggle(request, pk):
     return redirect(_safe_next(request, course.get_absolute_url()))
 
 
+RECENT_DAYS = 14
+
+
 @login_required
 def pick_course(request):
-    """'Pick a course for me': a random favorite, never the same one twice in a row."""
+    """'Pick a course for me': a random favorite, never the same one twice in a row.
+
+    With ?skip=1 it also skips courses you've played in the last two weeks,
+    unless that would leave nothing to pick.
+    """
     profile = get_profile(request.user)
     favorite_count = profile.favorite_courses.count()
-    exclude = []
+    skip_recent = request.GET.get('skip') == '1'
+
+    exclude = set()
     last = request.GET.get('last', '')
     if last.isdigit() and favorite_count > 1:
-        exclude.append(int(last))
+        exclude.add(int(last))
+    if skip_recent:
+        exclude |= recently_played_course_ids(request.user, RECENT_DAYS)
+
+    pick = services.pick_random_course(profile, exclude_ids=exclude)
+    fell_back = False
+    if pick is None and favorite_count:
+        pick = services.pick_random_course(profile)
+        fell_back = skip_recent
     return render(request, 'courses/course_pick.html', {
-        'pick': services.pick_random_course(profile, exclude_ids=exclude),
+        'pick': pick,
         'favorite_count': favorite_count,
+        'skip_recent': skip_recent,
+        'recent_days': RECENT_DAYS,
+        'fell_back': fell_back,
     })

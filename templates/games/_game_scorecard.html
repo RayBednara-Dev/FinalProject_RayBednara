@@ -1,0 +1,49 @@
+{% comment %}
+  Read-only scorecard for a game: one table per nine, a row per player (or team).
+  Needs `scorecard` from games.services.build_scorecard.
+{% endcomment %}
+{% load golf %}
+{% for section in scorecard.sections %}
+<div class="table-responsive">
+  <table class="table table-sm table-bordered text-center align-middle scorecard mb-3 bg-white">
+    <thead class="table-success">
+      <tr>
+        <th class="text-start">Hole</th>
+        {% for hole in section.holes %}<th>{{ hole.number }}</th>{% endfor %}
+        <th>{{ section.label }}</th>
+        {% if section.show_total %}<th>Tot</th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="text-muted small">
+        <th class="text-start fw-normal">Par</th>
+        {% for hole in section.holes %}<td>{{ hole.par }}</td>{% endfor %}
+        <td>{{ section.par }}</td>
+        {% if section.show_total %}<td>{{ scorecard.par }}</td>{% endif %}
+      </tr>
+      {% for row in section.rows %}
+        <tr>
+          <th class="text-start text-nowrap">
+            {{ row.name }}
+            {% if row.course_handicap is not None %}<span class="text-muted fw-normal small">({{ row.course_handicap|course_hcp }})</span>{% endif %}
+          </th>
+          {% for cell in row.cells %}
+            <td>
+              <span class="score {{ cell.css }}">{{ cell.strokes|default:"" }}</span>{% if cell.dots %}<sup class="text-success" title="handicap stroke">{{ cell.dots }}</sup>{% endif %}
+            </td>
+          {% endfor %}
+          <td class="fw-semibold">{{ row.subtotal|default:"" }}</td>
+          {% if section.show_total %}<td class="fw-bold">{{ row.total|default:"" }}</td>{% endif %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endfor %}
+<div class="small text-muted">
+  <span class="score score-eagle">2</span> eagle or better ·
+  <span class="score score-birdie">3</span> birdie ·
+  <span class="score score-bogey">5</span> bogey ·
+  <span class="score score-double">6</span> double+ ·
+  <span class="text-success">•</span> handicap stroke
+</div>

@@ -11,14 +11,19 @@
       <a class="small" href="{{ course.scorecard_url }}" target="_blank" rel="noopener">Official scorecard ↗</a>
     {% endif %}
   </div>
-  <form method="post" action="{% url 'favorite_toggle' course.pk %}">
-    {% csrf_token %}
-    {% if is_favorite %}
-      <button class="btn btn-warning" type="submit">★ Favorite</button>
-    {% else %}
-      <button class="btn btn-outline-warning" type="submit">☆ Favorite</button>
+  <div class="d-flex gap-2">
+    {% if has_tees %}
+      <a class="btn btn-success" href="{% url 'game_new' course.pk %}">Start a game here</a>
     {% endif %}
-  </form>
+    <form method="post" action="{% url 'favorite_toggle' course.pk %}">
+      {% csrf_token %}
+      {% if is_favorite %}
+        <button class="btn btn-warning" type="submit">★ Favorite</button>
+      {% else %}
+        <button class="btn btn-outline-warning" type="submit">☆ Favorite</button>
+      {% endif %}
+    </form>
+  </div>
 </div>
 
 {% for group_label, tees in tee_groups %}

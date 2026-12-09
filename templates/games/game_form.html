@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if game %}Edit game{% else %}New game{% endif %} · Golf Buddies{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <div class="text-muted small text-uppercase">{% if game %}Edit game{% else %}New game{% endif %}</div>
+  <h1 class="h3 mb-0">{{ course.display_name }}</h1>
+  <div class="text-muted">{{ course.location_display }}</div>
+</div>
+
+<form method="post" novalidate id="game-form">
+  {% csrf_token %}
+
+  {% if form.non_field_errors %}
+    <div class="alert alert-danger" role="alert">
+      <strong>Fix these and try again:</strong>
+      <ul class="mb-0">{% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>
+    </div>
+  {% endif %}
+
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <h2 class="h5">Where and when</h2>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="{{ form.tee.id_for_label }}">Tees</label>
+          {{ form.tee }}
+          {% for error in form.tee.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label" for="{{ form.holes.id_for_label }}">Holes</label>
+          {{ form.holes }}
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label" for="{{ form.date.id_for_label }}">Date</label>
+          {{ form.date }}
+          {% for error in form.date.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+          {{ form.name }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <h2 class="h5 mb-1">Players</h2>
+      <p class="small text-muted">
+        Type <strong>@username</strong> to tag a friend with an account (the game shows up in their
+        history), or just a name to add a guest. Leave <em>Index</em> blank to use a tagged
+        player's profile handicap; a guest without one plays off scratch.
+      </p>
+      {{ formset.management_form }}
+      {% for error in formset.non_form_errors %}<div class="alert alert-danger py-2">{{ error }}</div>{% endfor %}
+      <div id="player-rows">
+        {% for pform in formset %}{% include 'games/_player_row.html' %}{% endfor %}
+      </div>
+      <button type="button" class="btn btn-outline-success btn-sm" id="add-player">+ Add player</button>
+      <template id="player-row-template">
+        {% with pform=formset.empty_form %}{% include 'games/_player_row.html' %}{% endwith %}
+      </template>
+      <datalist id="player-suggestions">
+        {% for suggestion in suggestions %}<option value="{{ suggestion }}">{% endfor %}
+      </datalist>
+    </div>
+  </div>
+
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <h2 class="h5 mb-1">What are we playing?</h2>
+      <p class="small text-muted">Pick as many as you like; they're all scored from the same card.</p>
+      {% for error in form.formats.errors %}<div class="alert alert-danger py-2">{{ error }}</div>{% endfor %}
+      <div class="list-group">
+        {% for group in form.format_groups %}
+          <div class="list-group-item">
+            <div class="form-check">
+              <input class="form-check-input format-toggle" type="checkbox" name="formats"
+                     value="{{ group.format.key }}" id="format-{{ group.format.key }}"
+                     {% if group.checked %}checked{% endif %}>
+              <label class="form-check-label fw-semibold" for="format-{{ group.format.key }}">{{ group.format.name }}</label>
+              {% if group.format.needs_teams %}<span class="badge text-bg-light border ms-1">teams of {{ group.format.team_size }}</span>{% endif %}
+              <div class="small text-muted">{{ group.format.description }}</div>
+            </div>
+            {% if group.options %}
+              <div class="format-options row g-2 mt-1 ms-3" data-format="{{ group.format.key }}"
+                   {% if not group.checked %}hidden{% endif %}>
+                {% for field in group.options %}
+                  <div class="col-sm-6 col-lg-4">
+                    {% if field.widget_type == 'checkbox' %}
+                      <div class="form-check mt-4">
+                        {{ field }} <label class="form-check-label small" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                      </div>
+                    {% else %}
+                      <label class="form-label small mb-1" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                      {{ field }}
+                    {% endif %}
+                    {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                    {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="mb-4">
+    <label class="form-label" for="{{ form.notes.id_for_label }}">Notes (optional)</label>
+    {{ form.notes }}
+  </div>
+
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-success btn-lg">{% if game %}Save changes{% else %}Create game{% endif %}</button>
+    <a class="btn btn-outline-secondary btn-lg" href="{% if game %}{{ game.get_absolute_url }}{% else %}{{ course.get_absolute_url }}{% endif %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/game_form.js' %}"></script>
+{% endblock %}
