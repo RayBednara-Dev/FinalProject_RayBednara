@@ -1,0 +1,15 @@
+/* Golf Buddies: small additions on top of Bootstrap 5. */
+
+/* Bigger touch targets for score entry on a phone. */
+.btn-stepper {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+/* Scorecard tables scroll sideways on narrow screens. */
+.scorecard {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
