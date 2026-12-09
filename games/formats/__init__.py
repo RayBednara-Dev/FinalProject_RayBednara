@@ -15,6 +15,8 @@ from . import skins  # noqa: F401
 from . import match  # noqa: F401
 from . import team  # noqa: F401
 from . import wolf  # noqa: F401
+from . import vegas  # noqa: F401
+from . import bingo_bango_bongo  # noqa: F401
 from .base import (  # noqa: F401
     REGISTRY,
     DecisionField,

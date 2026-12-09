@@ -44,7 +44,7 @@ mcp = FastMCP(
     'golf-buddies',
     instructions=(
         'Golf Buddies keeps score for golf games played with friends, with handicaps and several '
-        'game formats at once (stroke play, skins, Nassau, Wolf, scramble...). A usual flow: '
+        'game formats at once (stroke play, skins, Nassau, Wolf, Vegas, scramble...). A usual flow:'
         'search_courses -> get_course (choose a tee_id) -> list_formats -> create_game -> '
         'enter_hole_scores after each hole (or enter_scorecard for a whole card) -> get_leaderboard '
         '-> finish_game. Players are "@username" for Golf Buddies users or a plain name for guests. '
@@ -229,7 +229,7 @@ async def get_game(game_id: GameId) -> dict:
 @mcp.tool(annotations=READ_ONLY)
 async def get_hole(game_id: GameId, hole_number: HoleNumber) -> dict:
     """One hole of a game: par, stroke index, yards, each player's score so far and handicap strokes
-    on the hole, and any call to make first (e.g. the Wolf's partner)."""
+    on the hole, and any calls to make (e.g. the Wolf's partner, or Bingo Bango Bongo's points)."""
     return await run_tool(tools.get_hole, game_id=game_id, hole_number=hole_number)
 
 
@@ -268,12 +268,14 @@ async def record_hole_decision(
     hole_number: HoleNumber,
     choice: Annotated[str, Field(
         description='The answer, as listed in get_hole\'s calls_to_make: for Wolf a partner\'s name, '
-                    '"Lone wolf" or "Blind wolf". An empty string clears the call.')],
+                    '"Lone wolf" or "Blind wolf"; for Bingo Bango Bongo the player who earned the point. '
+                    'An empty string clears the call.')],
     format_key: Annotated[str, Field(description='Only needed if more than one format asks for a call.')] = '',
-    call: Annotated[str, Field(description='Only needed if the format asks more than one question.')] = '',
+    call: Annotated[str, Field(description='Only needed if the format asks more than one question: '
+                                           'Bingo Bango Bongo asks "bingo", "bango" and "bongo".')] = '',
 ) -> dict:
-    """Record a per-hole call a format needs, like who the Wolf picked as a partner. get_hole shows
-    what to decide on a hole and who is asking."""
+    """Record a per-hole call a format needs, like who the Wolf picked as a partner or who earned
+    a Bingo Bango Bongo point (one call per point). get_hole shows what to decide on a hole."""
     return await run_tool(tools.record_hole_decision, game_id=game_id, hole_number=hole_number,
                           choice=choice, format_key=format_key, call=call)
 

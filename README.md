@@ -22,7 +22,7 @@ tagged in, or guest placeholders for friends without an account.
 * Favorite courses and a "pick a course for me" random picker
 * Games with tagged users and guest players, teams, and multiple formats per game
 * Formats: stroke play (gross/net), Stableford, skins, match play, Nassau,
-  2v2 best ball, scramble, Wolf
+  2v2 best ball, scramble, Wolf, Vegas, Bingo Bango Bongo
 * Mobile-friendly hole-by-hole score entry and live leaderboards
 * An MCP server (FastMCP, stdio) exposing the same features as tools for Claude,
   using a personal token from your profile page
@@ -129,7 +129,7 @@ Claude Desktop, can use the JSON settings shown under the command on the profile
 | `create_game` | Sets up a game: course, tee, players (`@username` or guest names), teams and formats |
 | `list_my_games` / `get_game` / `get_hole` | Your games, a full scorecard, or one hole with handicap strokes |
 | `enter_hole_scores` / `enter_scorecard` | Saves scores by player name, for one hole or a whole card |
-| `record_hole_decision` | Per-hole calls, such as the Wolf's partner or a lone wolf |
+| `record_hole_decision` | Per-hole calls, such as the Wolf's partner or who got Bingo, Bango and Bongo |
 | `get_leaderboard` | Standings, summaries and winners for every format |
 | `finish_game` | Finishes a game (creator only) and reports the winners |
 

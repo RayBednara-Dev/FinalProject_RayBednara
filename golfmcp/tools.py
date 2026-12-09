@@ -589,7 +589,7 @@ def record_hole_decision(user, game_id, hole_number, choice, format_key='', call
     panel = panels[0]
     fields = panel['fields']
     if call:
-        fields = [f for f in fields if f.name == call]
+        fields = [f for f in fields if f.name == call.strip().lower()]
         if not fields:
             raise GameError(f'{panel["format"].name} has no call named "{call}".')
     elif len(fields) > 1:
