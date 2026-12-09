@@ -41,14 +41,32 @@
               </label>
               <div class="input-group stepper" style="width: 10rem;">
                 <button class="btn btn-outline-secondary btn-stepper" type="button" data-step="-1" aria-label="One less">−</button>
-                <input class="form-control text-center fs-5" type="number" inputmode="numeric" min="1" max="20"
+                <input class="form-control text-center fs-5{% if row.is_default %} score-default{% endif %}"
+                       type="number" inputmode="numeric" min="1" max="20"
                        name="score-{{ row.id }}" id="score-{{ row.id }}" value="{{ row.strokes|default_if_none:'' }}"
-                       placeholder="–">
+                       placeholder="–" aria-label="{{ row.name }}, strokes on hole {{ hole.number }}"
+                       {% if row.is_default %}data-default="par"{% endif %}>
                 <button class="btn btn-outline-secondary btn-stepper" type="button" data-step="1" aria-label="One more">+</button>
               </div>
             </li>
           {% endfor %}
         </ul>
+        {% for decision in decisions %}
+          <fieldset class="card-body border-top">
+            <legend class="fs-6 fw-semibold mb-1">{{ decision.label }}</legend>
+            {% if decision.help %}<div class="small text-muted mb-2">{{ decision.help }}</div>{% endif %}
+            <div class="d-flex flex-wrap gap-2">
+              {% for value, label, checked in decision.choices %}
+                <input type="radio" class="btn-check" name="{{ decision.input_name }}" value="{{ value }}"
+                       id="{{ decision.input_name }}-{{ forloop.counter }}" autocomplete="off" {% if checked %}checked{% endif %}>
+                <label class="btn btn-outline-success" for="{{ decision.input_name }}-{{ forloop.counter }}">{{ label }}</label>
+              {% endfor %}
+              <input type="radio" class="btn-check" name="{{ decision.input_name }}" value=""
+                     id="{{ decision.input_name }}-none" autocomplete="off" {% if decision.undecided %}checked{% endif %}>
+              <label class="btn btn-outline-secondary" for="{{ decision.input_name }}-none">Not yet</label>
+            </div>
+          </fieldset>
+        {% endfor %}
         <div class="card-body d-flex gap-2">
           {% if prev_number %}
             <button class="btn btn-outline-secondary flex-fill" type="submit" name="go" value="prev">← Hole {{ prev_number }}</button>
@@ -61,7 +79,9 @@
         </div>
       </form>
     </div>
-    <p class="small text-muted text-center mt-2">Tap + on an empty box to start at par. Leave a box empty to skip a player.</p>
+    <p class="small text-muted text-center mt-2">
+      Everyone starts at par (grey until you change it). Clear a box to skip a player who picked up.
+    </p>
   </div>
 </div>
 {% endblock %}

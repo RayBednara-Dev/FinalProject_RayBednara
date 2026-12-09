@@ -7,7 +7,7 @@ Match play and Nassau, played 1 v 1 or 2 v 2 (better ball: each side's best
 score on a hole counts). Handicap strokes are taken "off the low": the lowest
 handicap plays at scratch and everyone else gets the difference.
 """
-from .base import FormatResult, GameFormat, Row, register
+from .base import FormatResult, GameFormat, Row, register, verb
 from .common import (
     allowance_option, match_sides, match_strokes, run_match, scoring_option, validate_match_lineup,
 )
@@ -17,6 +17,11 @@ LINEUP_HELP = 'Needs two players with no teams, or four players in two teams of 
 
 def _no_lineup(fmt):
     return FormatResult(key=fmt.key, name=fmt.name, columns=[], rows=[], summary=LINEUP_HELP)
+
+
+def _side_label(sides):
+    """'Team' for a 2 v 2 match, 'Player' for singles."""
+    return 'Team' if any(len(ids) > 1 for _, ids in sides) else 'Player'
 
 
 def _fmt_points(value):
@@ -32,6 +37,7 @@ class MatchPlay(GameFormat):
     description = 'Win holes, not strokes. 1 v 1, or 2 v 2 better ball (set up two teams).'
     min_players = 2
     max_players = 4
+    lineup = '1 v 1 or 2 v 2'
     options = (
         scoring_option(),
         allowance_option(help='WHS suggests 100% for singles and 90% for 2 v 2 better ball.'),
@@ -60,7 +66,7 @@ class MatchPlay(GameFormat):
             key=self.key, name=self.name, columns=['Holes won', 'Match'], rows=rows,
             summary=state.summary(names), complete=state.decided,
             winners=[names[state.leader]] if state.decided and state.leader is not None else [],
-            notes=notes,
+            notes=notes, name_column=_side_label(sides),
         )
 
 
@@ -71,6 +77,7 @@ class Nassau(GameFormat):
     description = 'Three matches in one: front 9, back 9 and the full 18. A point for each.'
     min_players = 2
     max_players = 4
+    lineup = '1 v 1 or 2 v 2'
     min_holes = 18
     options = (
         scoring_option(),
@@ -119,12 +126,13 @@ class Nassau(GameFormat):
             if totals[0] != totals[1]:
                 winner = 0 if totals[0] > totals[1] else 1
                 winners = [names[winner]]
-                summary = f'{names[winner]} wins the Nassau {_fmt_points(totals[winner])}–' \
+                summary = f'{names[winner]} {verb(names[winner], "wins", "win")} the Nassau ' \
+                          f'{_fmt_points(totals[winner])}–' \
                           f'{_fmt_points(totals[1 - winner])}. ' + summary
             else:
                 summary = f'Nassau tied {_fmt_points(totals[0])}–{_fmt_points(totals[1])}. ' + summary
 
         return FormatResult(
             key=self.key, name=self.name, columns=['Front', 'Back', 'Overall', 'Points'], rows=rows,
-            summary=summary, complete=complete, winners=winners,
+            summary=summary, complete=complete, winners=winners, name_column=_side_label(sides),
         )

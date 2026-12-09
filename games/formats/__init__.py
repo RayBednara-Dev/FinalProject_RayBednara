@@ -13,8 +13,11 @@ from . import stroke  # noqa: F401, I001
 from . import stableford  # noqa: F401
 from . import skins  # noqa: F401
 from . import match  # noqa: F401
+from . import team  # noqa: F401
+from . import wolf  # noqa: F401
 from .base import (  # noqa: F401
     REGISTRY,
+    DecisionField,
     FormatResult,
     GameFormat,
     HoleInfo,

@@ -13,7 +13,7 @@
           <thead>
             <tr>
               {% if result.has_positions %}<th class="ps-3" style="width: 3rem;">Pos</th>{% endif %}
-              <th{% if not result.has_positions %} class="ps-3"{% endif %}>Player</th>
+              <th{% if not result.has_positions %} class="ps-3"{% endif %}>{{ result.name_column }}</th>
               {% for column in result.columns %}<th class="text-end">{{ column }}</th>{% endfor %}
             </tr>
           </thead>

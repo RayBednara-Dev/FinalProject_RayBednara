@@ -14,14 +14,14 @@ from decimal import Decimal
 
 from django.contrib.auth import get_user_model
 from django.db import transaction
-from django.db.models import Max
+from django.db.models import Max, Q
 from django.utils import timezone
 
 from accounts.models import Profile
 
 from . import handicap
 from .formats import HoleInfo, PlayerInfo, ScoreContext, TeamInfo, get_format
-from .models import MAX_STROKES, Game, GameFormat, GamePlayer, HoleScore, Team
+from .models import MAX_STROKES, Game, GameFormat, GamePlayer, HoleDecision, HoleScore, Team
 
 MAX_PLAYERS = 12
 TEAM_NAMES = ('A', 'B', 'C', 'D')
@@ -304,6 +304,14 @@ def update_game(game, user, *, tee, date, players, formats, holes=Game.ALL_HOLES
         raise GameError('This game is finished. Reopen it to change the setup.')
     date = _coerce_date(date)
     _validate_setup(game.course, tee, holes, players, formats)
+    # Scramble keeps one score per team, everything else one per player, so the
+    # switch can't be made once scores of the other kind are in.
+    team_entry_now = any(get_format(choice.key).team_entry for choice in formats)
+    if team_entry_now != uses_team_entry(game) and HoleScore.objects.filter(
+        Q(player__game=game) | Q(team__game=game)
+    ).exists():
+        raise GameError('Scores are already in, so you can\'t switch between team-score formats '
+                        '(scramble) and formats that need every player\'s score.')
     game.tee, game.date, game.holes = tee, date, holes
     game.name, game.notes = name.strip(), notes.strip()
     game.save()
@@ -344,6 +352,13 @@ def uses_team_entry(game):
     )
 
 
+def _check_can_score(game, user):
+    if not game.can_view(user):
+        raise GamePermissionError('You\'re not part of this game.')
+    if game.is_finished:
+        raise GameError('This game is finished. The creator can reopen it to change scores.')
+
+
 @transaction.atomic
 def record_scores(game, user, entries, *, by_team=None):
     """Save strokes. `entries` maps (player_id or team_id, hole_number) -> strokes or None.
@@ -351,10 +366,7 @@ def record_scores(game, user, entries, *, by_team=None):
     None (or blank) clears a score. Team-entry games (scramble) take team ids.
     Returns how many scores were saved or cleared.
     """
-    if not game.can_view(user):
-        raise GamePermissionError('You\'re not part of this game.')
-    if game.is_finished:
-        raise GameError('This game is finished. The creator can reopen it to change scores.')
+    _check_can_score(game, user)
 
     team_mode = uses_team_entry(game) if by_team is None else by_team
     owners = set((game.teams if team_mode else game.players).values_list('pk', flat=True))
@@ -399,6 +411,82 @@ def record_scores(game, user, entries, *, by_team=None):
     return changed
 
 
+# --- Per-hole calls (the Wolf's partner, ...) -------------------------------
+
+def hole_decisions(game, hole_number, data=None):
+    """The calls to make on a hole, one panel per format that needs them:
+    [{'format': GameFormat, 'fields': [DecisionField], 'values': {field name: value}}].
+    """
+    data = data or load_game_data(game)
+    panels = []
+    for game_format in game.formats.all():
+        fmt = get_format(game_format.format_key)
+        if fmt is None or not fmt.has_decisions:
+            continue
+        ctx = data.context(fmt, game_format.options)
+        fields = fmt.decision_fields(ctx, hole_number)
+        if fields:
+            panels.append({'format': fmt, 'fields': fields, 'values': ctx.decisions.get(hole_number, {})})
+    return panels
+
+
+def _match_choice(decision_field, value):
+    """A choice's value from its value or (for typed or MCP input) its label."""
+    for choice_value, choice_label in decision_field.choices:
+        if value == choice_value or value.lower() == str(choice_label).lower():
+            return choice_value
+    return None
+
+
+@transaction.atomic
+def record_decisions(game, user, hole_number, calls, data=None):
+    """Save per-hole calls. `calls` maps format key -> {field name: value}.
+
+    A blank value clears that call. Values may be a choice's value or its label
+    ("lone", "Lone wolf" or "Mike"). Raises GameError listing every problem.
+    """
+    _check_can_score(game, user)
+    if hole_number not in {hole.number for hole in game.played_holes()}:
+        raise GameError(f'Hole {hole_number} isn\'t part of this game.')
+
+    panels = {panel['format'].key: panel for panel in hole_decisions(game, hole_number, data)}
+    errors, cleaned = [], {}
+    for key, values in calls.items():
+        panel = panels.get(key)
+        if panel is None:
+            errors.append(f'Nothing to decide for "{key}" on hole {hole_number}.')
+            continue
+        fields = {f.name: f for f in panel['fields']}
+        new = {name: value for name, value in panel['values'].items() if name in fields}
+        for name, value in values.items():
+            decision_field = fields.get(name)
+            if decision_field is None:
+                errors.append(f'{panel["format"].name} has no call named "{name}".')
+                continue
+            value = '' if value is None else str(value).strip()
+            if not value:
+                new.pop(name, None)
+                continue
+            choice = _match_choice(decision_field, value)
+            if choice is None:
+                options = ', '.join(f'{label} ({val})' for val, label in decision_field.choices)
+                errors.append(f'"{value}" isn\'t a choice for "{decision_field.label}". '
+                              f'Choose one of: {options}.')
+                continue
+            new[name] = choice
+        cleaned[key] = new
+    if errors:
+        raise GameError(errors)
+
+    for key, new in cleaned.items():
+        lookup = {'game': game, 'format_key': key, 'hole_number': hole_number}
+        if new:
+            HoleDecision.objects.update_or_create(**lookup, defaults={'data': new})
+        else:
+            HoleDecision.objects.filter(**lookup).delete()
+    return cleaned
+
+
 # --- Results ----------------------------------------------------------------
 
 @dataclass
@@ -411,6 +499,7 @@ class GameData:
     team_scores: dict
     decisions: dict
     team_entry: bool
+    team_handicaps: dict = field(default_factory=dict)   # team-entry games: team id -> strokes
 
     def context(self, fmt, options):
         return ScoreContext(
@@ -438,7 +527,14 @@ def load_game_data(game):
     decisions = defaultdict(dict)
     for decision in game.decisions.all():
         decisions[decision.format_key][decision.hole_number] = decision.data
-    return GameData(holes, players, teams, scores, team_scores, dict(decisions), uses_team_entry(game))
+    data = GameData(holes, players, teams, scores, team_scores, dict(decisions), uses_team_entry(game))
+    if data.team_entry:
+        # A scramble team's handicap comes from its players', by the format's rules.
+        for game_format in game.formats.all():
+            fmt = get_format(game_format.format_key)
+            if fmt is not None and fmt.team_entry:
+                data.team_handicaps.update(fmt.team_handicaps(data.context(fmt, game_format.options)))
+    return data
 
 
 def game_results(game, data=None):
@@ -468,7 +564,7 @@ def build_scorecard(data):
     pars = {hole.number: hole.par for hole in data.holes}
 
     if data.team_entry:
-        owners = [(t.id, t.name, None, data.team_scores) for t in data.teams]
+        owners = [(t.id, t.name, data.team_handicaps.get(t.id), data.team_scores) for t in data.teams]
     else:
         owners = [(p.id, p.name, p.course_handicap, data.scores) for p in data.players]
 

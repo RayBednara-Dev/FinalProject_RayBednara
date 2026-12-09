@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 
 from games import handicap
 
-from .base import Option
+from .base import Option, verb
 
 
 def scoring_option(default='net'):
@@ -116,10 +116,10 @@ class MatchState:
             return 'Match halved.' if self.decided else f'All square thru {self.played}.'
         name, lead = names[self.leader], abs(self.margin)
         if self.decided:
-            return f'{name} wins {self.result}.'
+            return f'{name} {verb(name, "wins", "win")} {self.result}.'
         if lead == self.remaining:
-            return f'{name} is dormie {lead} thru {self.played}.'
-        return f'{name} is {lead} up thru {self.played}.'
+            return f'{name} {verb(name, "is", "are")} dormie {lead} thru {self.played}.'
+        return f'{name} {verb(name, "is", "are")} {lead} up thru {self.played}.'
 
 
 def run_match(ctx, sides, hole_numbers, strokes):

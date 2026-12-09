@@ -138,6 +138,20 @@ class GamePageTests(TestCase):
         self.assertNotContains(response, 'Finish game')
         self.assertContains(response, 'Edit card')
 
+    def test_new_hole_starts_everyone_at_par(self):
+        self.client.force_login(self.mike)
+        url = reverse('hole_entry', args=[self.game.pk, 1])
+        rows = self.client.get(url).context['rows']
+        par = self.game.played_holes()[0].par
+        self.assertEqual([(r['strokes'], r['is_default']) for r in rows], [(par, True)] * 3)
+
+    def test_partly_scored_hole_keeps_skips_empty(self):
+        # Bob picked up on hole 1: once anyone has a score there, his box stays empty.
+        services.record_scores(self.game, self.ray, {(self.ray_p.pk, 1): 5, (self.mike_p.pk, 1): 4})
+        self.client.force_login(self.mike)
+        rows = self.client.get(reverse('hole_entry', args=[self.game.pk, 1])).context['rows']
+        self.assertEqual([(r['strokes'], r['is_default']) for r in rows], [(5, False), (4, False), (None, False)])
+
     def test_hole_entry_saves_and_moves_on(self):
         self.client.force_login(self.mike)
         url = reverse('hole_entry', args=[self.game.pk, 1])

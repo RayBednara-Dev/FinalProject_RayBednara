@@ -126,6 +126,19 @@ class Option:
     max_value: int | None = None
 
 
+@dataclass(frozen=True)
+class DecisionField:
+    """A per-hole call a format needs, asked on the score entry page.
+
+    The Wolf's partner is one; Bingo Bango Bongo's three point winners would be
+    three. The saved value is one of `choices`' values (always text).
+    """
+    name: str
+    label: str
+    choices: tuple         # ((value, label), ...)
+    help: str = ''
+
+
 # --- Results ----------------------------------------------------------------
 
 @dataclass
@@ -147,6 +160,7 @@ class FormatResult:
     winners: list = field(default_factory=list)
     notes: list = field(default_factory=list)
     hole_notes: list = field(default_factory=list)   # [(hole_number, text), ...]
+    name_column: str = 'Player'                        # 'Team' when the rows are teams
 
     @property
     def has_positions(self):
@@ -171,6 +185,18 @@ def positions(values):
     return result
 
 
+def verb(subject, singular, plural):
+    """Team names like 'Ray & Mike' take a plural verb: verb(name, 'wins', 'win')."""
+    return plural if ' & ' in subject else singular
+
+
+def hcp_text(value):
+    """A whole-number handicap in golf notation: 15, 0, +2 (plus = gives strokes back)."""
+    if value is None:
+        return '–'
+    return f'+{abs(value)}' if value < 0 else str(value)
+
+
 def join_names(names):
     names = list(names)
     if len(names) <= 1:
@@ -191,11 +217,24 @@ class GameFormat:
     team_count = None       # how many teams it needs (None = two or more)
     min_holes = None        # e.g. Nassau needs a full 18
     options = ()
-    decision_fields = ()    # per-hole inputs some formats need (e.g. Wolf's partner)
+    has_decisions = False   # True when the format asks for per-hole calls (Wolf)
 
     @property
     def needs_teams(self):
         return self.team_size is not None
+
+    @property
+    def lineup(self):
+        """A short badge for the setup page, e.g. 'teams of 2'."""
+        return f'teams of {self.team_size}' if self.needs_teams else ''
+
+    def decision_fields(self, ctx, hole_number):
+        """The calls to ask for on `hole_number`: a list of DecisionField."""
+        return []
+
+    def team_handicaps(self, ctx):
+        """For team-entry formats: {team_id: playing handicap}, shown as strokes on the card."""
+        return {}
 
     def resolve_options(self, saved=None):
         """Defaults overlaid with saved values, coerced and clamped."""

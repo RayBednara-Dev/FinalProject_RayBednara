@@ -155,7 +155,7 @@ class MatchPlayTests(SimpleTestCase):
             {'Ray': [4, 4, 4], 'Sam': [6, 5, 5], 'Mike': [5, 4, 5], 'Bob': [7, 6, 5]},
             players=players, teams=teams, holes=holes,
         )
-        self.assertEqual(result.summary, 'Mike & Bob wins 2 UP.')
+        self.assertEqual(result.summary, 'Mike & Bob win 2 UP.')
         self.assertEqual(result.winners, ['Mike & Bob'])
 
     def test_bad_lineup(self):

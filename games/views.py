@@ -6,6 +6,7 @@ Final Project
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
@@ -211,10 +212,32 @@ def game_leaderboard(request, pk):
 
 
 def _owners(game, data):
-    """(id, name, course handicap) for whoever scores are entered for: players or teams."""
+    """(id, name, handicap) for whoever scores are entered for: players or teams."""
     if data.team_entry:
-        return [(team.id, team.name, None) for team in data.teams]
+        return [(team.id, team.name, data.team_handicaps.get(team.id)) for team in data.teams]
     return [(player.id, player.name, player.course_handicap) for player in data.players]
+
+
+def _decision_input_name(fmt, decision_field):
+    return f'd-{fmt.key}-{decision_field.name}'
+
+
+def _decision_panels(panels):
+    """Per-hole calls laid out for the template, with the saved choice ticked."""
+    laid_out = []
+    for panel in panels:
+        fmt = panel['format']
+        for decision_field in panel['fields']:
+            current = panel['values'].get(decision_field.name, '')
+            laid_out.append({
+                'format': fmt,
+                'label': decision_field.label,
+                'help': decision_field.help,
+                'input_name': _decision_input_name(fmt, decision_field),
+                'choices': [(value, label, value == current) for value, label in decision_field.choices],
+                'undecided': not current,
+            })
+    return laid_out
 
 
 @login_required
@@ -231,12 +254,22 @@ def hole_entry(request, pk, number):
     position = numbers.index(number)
     hole = data.holes[position]
     owners = _owners(game, data)
+    panels = services.hole_decisions(game, number, data)
 
     if request.method == 'POST':
         entries = {(owner_id, number): request.POST.get(f'score-{owner_id}', '').strip() or None
                    for owner_id, _, _ in owners}
+        calls = {
+            panel['format'].key: {
+                f.name: request.POST.get(_decision_input_name(panel['format'], f), '') for f in panel['fields']
+            }
+            for panel in panels
+        }
         try:
-            services.record_scores(game, request.user, entries)
+            with transaction.atomic():
+                if calls:
+                    services.record_decisions(game, request.user, number, calls, data)
+                services.record_scores(game, request.user, entries)
         except services.GameError as exc:
             for error in exc.errors:
                 messages.error(request, error)
@@ -250,13 +283,18 @@ def hole_entry(request, pk, number):
 
     scores = data.team_scores if data.team_entry else data.scores
     stroke_indexes = {h.number: h.stroke_index for h in data.holes}
+    # A hole nobody has scored yet starts everyone at par. Once any score is in,
+    # an empty box means that player was skipped (picked up), so it stays empty.
+    fresh = not any((owner_id, number) in scores for owner_id, _, _ in owners)
     rows = []
     for owner_id, name, course_hcp in owners:
         strokes = allocate_strokes(course_hcp, stroke_indexes).get(number, 0) if course_hcp else 0
+        saved = scores.get((owner_id, number))
         rows.append({
             'id': owner_id,
             'name': name,
-            'strokes': scores.get((owner_id, number)),
+            'strokes': hole.par if fresh else saved,
+            'is_default': fresh,
             'dots': range(max(strokes, 0)),
             'gives_back': strokes < 0,
         })
@@ -264,6 +302,7 @@ def hole_entry(request, pk, number):
         'game': game,
         'hole': hole,
         'rows': rows,
+        'decisions': _decision_panels(panels),
         'prev_number': numbers[position - 1] if position > 0 else None,
         'next_number': numbers[position + 1] if position < len(numbers) - 1 else None,
         'numbers': numbers,

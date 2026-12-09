@@ -8,6 +8,11 @@
   line-height: 1;
 }
 
+/* A par filled in for you that nobody has changed yet. */
+.score-default {
+  color: var(--bs-secondary-color);
+}
+
 /* Scorecard tables scroll sideways on narrow screens. */
 .scorecard {
   font-variant-numeric: tabular-nums;

@@ -82,7 +82,7 @@
                      value="{{ group.format.key }}" id="format-{{ group.format.key }}"
                      {% if group.checked %}checked{% endif %}>
               <label class="form-check-label fw-semibold" for="format-{{ group.format.key }}">{{ group.format.name }}</label>
-              {% if group.format.needs_teams %}<span class="badge text-bg-light border ms-1">teams of {{ group.format.team_size }}</span>{% endif %}
+              {% if group.format.lineup %}<span class="badge text-bg-light border ms-1">{{ group.format.lineup }}</span>{% endif %}
               <div class="small text-muted">{{ group.format.description }}</div>
             </div>
             {% if group.options %}
