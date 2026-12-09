@@ -46,6 +46,64 @@
   -moz-appearance: textfield;
 }
 
+/* Stats page: number tiles. Big numbers keep proportional figures. */
+.stat-label {
+  color: var(--bs-secondary-color);
+  font-size: 0.875rem;
+}
+.stat-value {
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.stat-note {
+  color: var(--bs-secondary-color);
+  font-size: 0.8rem;
+}
+table.numbers td.text-end,
+.meter-figure {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Stats page: a meter list. Each row has a name, a thin bar on a lighter
+   track of the same green, and its figures in text, so colour is never the
+   only way to read it. On narrow screens the bar drops under the name. */
+.meter-row {
+  display: grid;
+  grid-template-columns: 11rem 1fr 5.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.35rem 0;
+}
+.meter-track {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--bs-success-bg-subtle);
+  overflow: hidden;
+}
+.meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--bs-success);
+}
+.meter-figure {
+  text-align: right;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 576px) {
+  .meter-row {
+    grid-template-columns: 1fr auto;
+    row-gap: 0.25rem;
+  }
+  .meter-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
 @media (max-width: 576px) {
   .scorecard {
     font-size: 0.8rem;

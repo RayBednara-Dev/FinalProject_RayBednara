@@ -12,6 +12,7 @@ import os
 import sys
 from pathlib import Path
 
+from django.contrib.messages import constants as message_constants
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
@@ -122,6 +123,9 @@ if len(sys.argv) > 1 and sys.argv[1] == 'test':
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'home'
 LOGOUT_REDIRECT_URL = 'home'
+
+# Messages become Bootstrap alerts (alert-{{ tag }}); Bootstrap calls errors "danger".
+MESSAGE_TAGS = {message_constants.ERROR: 'danger'}
 
 
 # --- Internationalization ---------------------------------------------------

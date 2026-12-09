@@ -278,6 +278,27 @@ async def record_hole_decision(
                           choice=choice, format_key=format_key, call=call)
 
 
+# --- The golfer -------------------------------------------------------------
+
+@mcp.tool(annotations=READ_ONLY)
+async def get_my_stats() -> dict:
+    """The user's golf stats from finished games: rounds, average and best scores (18 and 9 holes),
+    scoring breakdown (birdies, pars, bogeys...), average by par, recent trend, format wins and
+    recent rounds. Gross scores only."""
+    return await run_tool(tools.get_my_stats)
+
+
+@mcp.tool(annotations=CHANGES_GAME)
+async def link_guest(
+    guest_name: Annotated[str, Field(description='The guest\'s name as it was entered in games, e.g. "Sam".')],
+    username: Annotated[str, Field(description='Their new Golf Buddies account, e.g. "@sam".')],
+) -> dict:
+    """When a friend who played as a guest signs up, link that guest name to their account in every
+    game the user set up, so the games show in the friend's history and stats. Scores and handicaps
+    don't change. Confirm the name and account with the user first."""
+    return await run_tool(tools.link_guest, guest_name=guest_name, username=username)
+
+
 # --- Results ----------------------------------------------------------------
 
 @mcp.tool(annotations=READ_ONLY)

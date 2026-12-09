@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Guests · Golf Buddies{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-1">Guests in your games</h1>
+<p class="text-muted small mb-4">
+  When a friend you added as a guest signs up, link their name to their account. Every game
+  you set up with them becomes theirs too: it shows in their games and counts in their stats.
+  Scores and handicaps stay as they were played.
+</p>
+
+{% if guests %}
+  <div class="list-group shadow-sm">
+    {% for guest in guests %}
+      <div class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          <div class="fw-semibold">{{ guest.name }}</div>
+          <div class="small text-muted">
+            {{ guest.games }} game{{ guest.games|pluralize }} · last played {{ guest.last_played|date:"M j, Y" }}
+          </div>
+        </div>
+        <form method="post" class="d-flex gap-2"
+              onsubmit="return confirm('Link every guest called {{ guest.name|escapejs }} in your games to this account? They will see those games.');">
+          {% csrf_token %}
+          <input type="hidden" name="guest_name" value="{{ guest.name }}">
+          <input class="form-control form-control-sm" type="text" name="username" required
+                 placeholder="@username" list="user-suggestions" autocomplete="off"
+                 aria-label="Account to link {{ guest.name }} to" style="max-width: 11rem;">
+          <button class="btn btn-sm btn-success text-nowrap" type="submit">Link</button>
+        </form>
+      </div>
+    {% endfor %}
+  </div>
+  <datalist id="user-suggestions">
+    {% for partner in partners %}<option value="@{{ partner.username }}">{% endfor %}
+  </datalist>
+{% else %}
+  <p class="text-muted">No guests in the games you set up. Guests are players added by name instead of <code>@username</code>.</p>
+{% endif %}
+{% endblock %}

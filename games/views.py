@@ -18,6 +18,7 @@ from . import services
 from .forms import GameSetupForm, PlayerFormSet
 from .handicap import allocate_strokes
 from .models import Game
+from .stats import player_stats
 
 
 def _visible_game(request, pk):
@@ -55,6 +56,35 @@ def game_list(request):
     return render(request, 'games/game_list.html', {
         'active_games': games.exclude(status=Game.FINISHED),
         'finished_games': games.filter(status=Game.FINISHED),
+    })
+
+
+@login_required
+def stats(request):
+    return render(request, 'games/stats.html', {'stats': player_stats(request.user)})
+
+
+@login_required
+def guest_list(request):
+    """Guests in the games you set up, each of which can be linked to a real account."""
+    if request.method == 'POST':
+        name = ' '.join(request.POST.get('guest_name', '').split())
+        try:
+            user = services.find_user(request.POST.get('username', ''))
+            linked, skipped = services.link_guest(request.user, name, user)
+        except services.GameError as exc:
+            for error in exc.errors:
+                messages.error(request, error)
+        else:
+            text = f'{name} is now @{user.username} in {linked} game{"" if linked == 1 else "s"}.'
+            if skipped:
+                text += (f' {len(skipped)} game{" was" if len(skipped) == 1 else "s were"} left as they were '
+                         f'because @{user.username} was already playing in them.')
+            messages.success(request, text)
+        return redirect('guest_list')
+    return render(request, 'games/guest_list.html', {
+        'guests': services.guest_names(request.user),
+        'partners': services.recent_partners(request.user),
     })
 
 

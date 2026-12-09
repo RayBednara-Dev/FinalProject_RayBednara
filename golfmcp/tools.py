@@ -28,6 +28,7 @@ from games.formats.base import hcp_text
 from games.handicap import allocate_strokes
 from games.models import Game
 from games.services import TEAM_NAMES, FormatChoice, GameError, GamePermissionError, PlayerSpec
+from games.stats import player_stats, stats_dict
 
 HOLES_ALIASES = {
     'all': Game.ALL_HOLES, '18': Game.ALL_HOLES, 'all holes': Game.ALL_HOLES, 'full': Game.ALL_HOLES,
@@ -615,6 +616,28 @@ def record_hole_decision(user, game_id, hole_number, choice, format_key='', call
         'question': decision_field.label,
         'answer': labels.get(current) if current else None,
         **_after_scoring(game, 1 if current else 0),
+    }
+
+
+# --- The golfer -------------------------------------------------------------
+
+def get_my_stats(user):
+    return stats_dict(player_stats(user))
+
+
+def link_guest(user, guest_name, username):
+    known = game_services.guest_names(user)
+    if not any(_key(guest['name']) == _key(guest_name) for guest in known):
+        names = ', '.join(guest['name'] for guest in known) or 'none'
+        raise GameError(f'There\'s no guest called "{guest_name}" in the games you set up. Your guests: {names}.')
+    target = game_services.find_user(username)
+    linked, skipped = game_services.link_guest(user, guest_name, target)
+    return {
+        'guest': ' '.join(str(guest_name).split()),
+        'now': f'@{target.username}',
+        'games_linked': linked,
+        'games_skipped': [{'game_id': game.pk, 'name': game.display_name} for game in skipped],
+        'note': f'@{target.username} can now see these games, and they count in their stats.',
     }
 
 

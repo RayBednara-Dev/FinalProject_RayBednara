@@ -25,6 +25,7 @@ EXPECTED_TOOLS = {
     'whoami', 'search_courses', 'get_course', 'list_favorite_courses', 'pick_random_course',
     'list_formats', 'create_game', 'list_my_games', 'get_game', 'get_hole', 'enter_hole_scores',
     'enter_scorecard', 'record_hole_decision', 'get_leaderboard', 'finish_game',
+    'get_my_stats', 'link_guest',
 }
 
 

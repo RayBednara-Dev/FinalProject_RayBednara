@@ -10,6 +10,8 @@ from . import views
 urlpatterns = [
     path('', views.home, name='home'),
     path('games/', views.game_list, name='game_list'),
+    path('games/guests/', views.guest_list, name='guest_list'),
+    path('stats/', views.stats, name='stats'),
     path('games/new/', views.game_new_course, name='game_new_course'),
     path('games/new/<int:course_pk>/', views.game_new, name='game_new'),
     path('games/<int:pk>/', views.game_detail, name='game_detail'),

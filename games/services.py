@@ -14,7 +14,7 @@ from decimal import Decimal
 
 from django.contrib.auth import get_user_model
 from django.db import transaction
-from django.db.models import Max, Q
+from django.db.models import Count, Max, Q
 from django.utils import timezone
 
 from accounts.models import Profile
@@ -112,6 +112,67 @@ def recent_guest_names(user, limit=12):
 def recently_played_course_ids(user, days):
     since = timezone.localdate() - timedelta(days=days)
     return set(Game.objects.visible_to(user).filter(date__gte=since).values_list('course_id', flat=True))
+
+
+def find_user(username):
+    """An active user by username ('sam' or '@sam', any case), or a GameError."""
+    username = str(username or '').strip().lstrip('@').strip()
+    if not username:
+        raise GameError('Enter the username of their Golf Buddies account, e.g. @sam.')
+    user = get_user_model().objects.filter(username__iexact=username, is_active=True).first()
+    if user is None:
+        raise GameError(f'No Golf Buddies user is called "@{username}". They need to register first.')
+    return user
+
+
+# --- Guests who sign up later -----------------------------------------------
+
+def guest_names(creator):
+    """Guest names in the games `creator` set up: [{'name', 'games', 'last_played'}], most recent first.
+
+    Names are matched without caring about capitals, so "Sam" and "sam" are one guest.
+    """
+    rows = (
+        GamePlayer.objects.filter(game__created_by=creator, user__isnull=True)
+        .values('guest_name')
+        .annotate(games=Count('game', distinct=True), last_played=Max('game__date'))
+        .order_by('-last_played', 'guest_name')
+    )
+    merged = {}
+    for row in rows:
+        key = row['guest_name'].lower()
+        if key in merged:
+            merged[key]['games'] += row['games']
+        else:
+            merged[key] = {'name': row['guest_name'], 'games': row['games'], 'last_played': row['last_played']}
+    return list(merged.values())
+
+
+@transaction.atomic
+def link_guest(creator, guest_name, user):
+    """Turn a guest into a registered user in every game `creator` set up.
+
+    Once linked, the games show up in that user's games and count in their
+    stats. Handicaps and scores stay exactly as they were played. A game the
+    user was already playing in as themselves is skipped. Returns
+    (games linked, [games skipped]).
+    """
+    name = ' '.join(str(guest_name or '').split())
+    placeholders = list(
+        GamePlayer.objects.filter(game__created_by=creator, user__isnull=True, guest_name__iexact=name)
+        .select_related('game')
+    )
+    if not placeholders:
+        raise GameError(f'There\'s no guest called "{name}" in the games you set up.')
+    linked, skipped = 0, []
+    for player in placeholders:
+        if GamePlayer.objects.filter(game=player.game, user=user).exists():
+            skipped.append(player.game)
+            continue
+        player.user, player.guest_name = user, ''
+        player.save(update_fields=['user', 'guest_name'])
+        linked += 1
+    return linked, skipped
 
 
 # --- Checking a setup -------------------------------------------------------

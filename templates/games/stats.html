@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block title %}My stats · Golf Buddies{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-1">My stats</h1>
+<p class="text-muted small mb-4">
+  Gross scores from finished games where you have a score on every hole
+  ({{ stats.rounds|length }} of {{ stats.games_finished }} finished game{{ stats.games_finished|pluralize }}).
+  Scramble games keep team scores, so they don't count.
+</p>
+
+{% if not stats.rounds %}
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <p class="mb-2">No rounds to count yet.</p>
+      <p class="text-muted small mb-0">
+        Finish a game with a full card and it shows up here. If a friend added you as a guest
+        before you signed up, they can link those games to your account from
+        <strong>My games → Guests</strong>.
+      </p>
+    </div>
+  </div>
+{% else %}
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="card shadow-sm h-100"><div class="card-body stat-tile">
+        <div class="stat-label">Rounds</div>
+        <div class="stat-value">{{ stats.rounds|length }}</div>
+        <div class="stat-note">{{ stats.holes_played }} holes played</div>
+      </div></div>
+    </div>
+    {% with group=stats.groups.0 %}
+    <div class="col-6 col-lg-3">
+      <div class="card shadow-sm h-100"><div class="card-body stat-tile">
+        <div class="stat-label">Average {{ group.holes }}-hole score</div>
+        <div class="stat-value">{{ group.average|floatformat:1 }}</div>
+        <div class="stat-note">{{ group.average_to_par }} to par · {{ group.count }} round{{ group.count|pluralize }}</div>
+      </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card shadow-sm h-100"><div class="card-body stat-tile">
+        <div class="stat-label">Best {{ group.holes }}</div>
+        <div class="stat-value">{{ group.best.gross }}</div>
+        <div class="stat-note">
+          {{ group.best.to_par_text }} ·
+          <a href="{% url 'game_detail' group.best.game_id %}">{{ group.best.course }}, {{ group.best.date|date:"M j, Y" }}</a>
+        </div>
+      </div></div>
+    </div>
+    {% endwith %}
+    <div class="col-6 col-lg-3">
+      <div class="card shadow-sm h-100"><div class="card-body stat-tile">
+        <div class="stat-label">Format wins</div>
+        <div class="stat-value">{{ stats.total_wins }}</div>
+        <div class="stat-note">
+          {% for name, count in stats.wins|slice:":3" %}{{ name }} {{ count }}{% if not forloop.last %} · {% endif %}{% empty %}None yet{% endfor %}
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  {% if stats.trend %}
+    <p class="mb-4">{{ stats.trend.summary }}</p>
+  {% endif %}
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <h2 class="h5">Scoring</h2>
+      <div class="card shadow-sm mb-4">
+        <div class="card-body">
+          <ul class="meter-list list-unstyled mb-0">
+            {% for key, label, count, percent in stats.scoring %}
+              <li class="meter-row" title="{{ label }}: {{ count }} hole{{ count|pluralize }} ({{ percent|floatformat:1 }}%)">
+                <span class="meter-name">{{ label }}</span>
+                <span class="meter-track" aria-hidden="true">
+                  <span class="meter-fill" style="width: {{ percent|floatformat:1 }}%"></span>
+                </span>
+                <span class="meter-figure">{{ count }} · {{ percent|floatformat:0 }}%</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+
+      <h2 class="h5">Average by par</h2>
+      <div class="table-responsive">
+        <table class="table table-sm bg-white align-middle numbers">
+          <thead><tr><th>Hole</th><th class="text-end">Average</th><th class="text-end">Holes</th></tr></thead>
+          <tbody>
+            {% for par, average, holes in stats.par_averages %}
+              <tr><td>Par {{ par }}</td><td class="text-end">{{ average|floatformat:2 }}</td><td class="text-end">{{ holes }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if stats.groups|length > 1 %}
+        {% with group=stats.groups.1 %}
+          <p class="small text-muted">
+            {{ group.count }} {{ group.holes }}-hole round{{ group.count|pluralize }}: average {{ group.average|floatformat:1 }}
+            ({{ group.average_to_par }}), best {{ group.best.gross }} ({{ group.best.to_par_text }}).
+          </p>
+        {% endwith %}
+      {% endif %}
+    </div>
+
+    <div class="col-lg-7">
+      <h2 class="h5">Recent rounds</h2>
+      <div class="table-responsive">
+        <table class="table table-sm bg-white align-middle numbers">
+          <thead>
+            <tr><th>Date</th><th>Course</th><th class="text-end">Score</th><th class="text-end">To par</th></tr>
+          </thead>
+          <tbody>
+            {% for round in stats.recent %}
+              <tr>
+                <td class="text-nowrap">{{ round.date|date:"M j" }}<span class="d-none d-sm-inline">, {{ round.date|date:"Y" }}</span></td>
+                <td>
+                  <a href="{% url 'game_detail' round.game_id %}">{{ round.course }}</a>
+                  <div class="text-muted small">{{ round.tee }} · {{ round.holes }} holes</div>
+                </td>
+                <td class="text-end fw-semibold">{{ round.gross }}</td>
+                <td class="text-end">{{ round.to_par_text }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}
