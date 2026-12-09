@@ -7,7 +7,12 @@ Importing this package registers every scoring format. To add a format, write
 a GameFormat subclass decorated with @register in a new module and import the
 module below.
 """
-from . import stroke  # noqa: F401  (registers the format)
+# Each import registers that module's formats. The import order is the order
+# formats are listed on the game setup page, so keep stroke play first.
+from . import stroke  # noqa: F401, I001
+from . import stableford  # noqa: F401
+from . import skins  # noqa: F401
+from . import match  # noqa: F401
 from .base import (  # noqa: F401
     REGISTRY,
     FormatResult,

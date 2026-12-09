@@ -148,6 +148,11 @@ class FormatResult:
     notes: list = field(default_factory=list)
     hole_notes: list = field(default_factory=list)   # [(hole_number, text), ...]
 
+    @property
+    def has_positions(self):
+        """Ranked formats fill in positions; head-to-head ones (match play) don't."""
+        return any(row.position for row in self.rows)
+
 
 def to_par(value):
     """Golf notation: E, +3, −2."""
@@ -184,6 +189,7 @@ class GameFormat:
     max_players = None
     team_size = None        # players per team, when the format is played in teams
     team_count = None       # how many teams it needs (None = two or more)
+    min_holes = None        # e.g. Nassau needs a full 18
     options = ()
     decision_fields = ()    # per-hole inputs some formats need (e.g. Wolf's partner)
 

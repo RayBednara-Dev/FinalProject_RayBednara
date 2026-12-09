@@ -123,6 +123,21 @@ class GamePageTests(TestCase):
         self.assertEqual(self.client.post(reverse('game_finish', args=[self.game.pk])).status_code, 403)
         self.assertEqual(self.client.post(reverse('game_delete', args=[self.game.pk])).status_code, 403)
 
+    def test_full_card_offers_finish_to_creator(self):
+        services.record_scores(self.game, self.ray, {
+            (player.pk, number): 4
+            for player in (self.ray_p, self.mike_p, self.bob_p) for number in range(1, 19)
+        })
+        self.client.force_login(self.ray)
+        response = self.client.get(self.game.get_absolute_url())
+        self.assertContains(response, '🏁 Finish game')
+        self.assertNotContains(response, 'Enter scores')
+        # A tagged player can't finish, so they get no big button, just the card editor.
+        self.client.force_login(self.mike)
+        response = self.client.get(self.game.get_absolute_url())
+        self.assertNotContains(response, 'Finish game')
+        self.assertContains(response, 'Edit card')
+
     def test_hole_entry_saves_and_moves_on(self):
         self.client.force_login(self.mike)
         url = reverse('hole_entry', args=[self.game.pk, 1])

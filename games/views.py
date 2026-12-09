@@ -194,6 +194,7 @@ def game_detail(request, pk):
         'results': services.game_results(game, data),
         'scorecard': services.build_scorecard(data),
         'next_hole': services.next_hole_to_score(game, data),
+        'card_complete': services.card_complete(game, data),
         'can_score': game.can_score(request.user),
         'can_manage': game.can_manage(request.user),
     })

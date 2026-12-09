@@ -148,8 +148,8 @@ def check_players(players):
     return errors
 
 
-def check_formats(formats, players):
-    """Make sure every chosen format works with this line-up."""
+def check_formats(formats, players, hole_count=None):
+    """Make sure every chosen format works with this line-up (and number of holes)."""
     errors = []
     if not formats:
         return ['Pick at least one game format.']
@@ -175,7 +175,18 @@ def check_formats(formats, players):
     unassigned = sum(1 for player in players if not player.team)
     for fmt in chosen:
         errors.extend(fmt.validate_setup(len(players), list(team_sizes.values()), unassigned))
+        if fmt.min_holes and hole_count is not None and hole_count < fmt.min_holes:
+            errors.append(f'{fmt.name} needs a {fmt.min_holes}-hole round.')
     return errors
+
+
+def count_holes(tee, holes):
+    numbers = list(tee.holes.values_list('number', flat=True))
+    if holes == Game.FRONT_NINE:
+        return sum(1 for n in numbers if n <= 9)
+    if holes == Game.BACK_NINE:
+        return sum(1 for n in numbers if 10 <= n <= 18)
+    return len(numbers)
 
 
 # --- Creating and editing games ---------------------------------------------
@@ -210,12 +221,14 @@ def _coerce_date(value):
 
 def _validate_setup(course, tee, holes, players, formats):
     errors = []
+    hole_count = None
     if tee.course_id != course.pk:
         errors.append('That tee belongs to a different course.')
     else:
         errors += check_holes(tee, holes)
+        hole_count = count_holes(tee, holes)
     errors += check_players(players)
-    errors += check_formats(formats, players)
+    errors += check_formats(formats, players, hole_count)
     if errors:
         raise GameError(errors)
 
@@ -516,9 +529,7 @@ def build_scorecard(data):
     }
 
 
-def next_hole_to_score(game, data=None):
-    """The first hole that still has a missing score, or the last hole when all are in."""
-    data = data or load_game_data(game)
+def _first_missing_hole(data):
     if data.team_entry:
         owners, scores = [t.id for t in data.teams], data.team_scores
     else:
@@ -526,4 +537,19 @@ def next_hole_to_score(game, data=None):
     for hole in data.holes:
         if any((owner, hole.number) not in scores for owner in owners):
             return hole.number
+    return None
+
+
+def next_hole_to_score(game, data=None):
+    """The first hole that still has a missing score, or the last hole when all are in."""
+    data = data or load_game_data(game)
+    missing = _first_missing_hole(data)
+    if missing is not None:
+        return missing
     return data.holes[-1].number if data.holes else None
+
+
+def card_complete(game, data=None):
+    """True once every player (or team) has a score on every hole being played."""
+    data = data or load_game_data(game)
+    return bool(data.holes) and _first_missing_hole(data) is None
