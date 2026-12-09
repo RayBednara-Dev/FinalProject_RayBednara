@@ -24,7 +24,8 @@ tagged in, or guest placeholders for friends without an account.
 * Formats: stroke play (gross/net), Stableford, skins, match play, Nassau,
   2v2 best ball, scramble, Wolf
 * Mobile-friendly hole-by-hole score entry and live leaderboards
-* An MCP server (FastMCP, stdio) exposing the same features as tools for Claude
+* An MCP server (FastMCP, stdio) exposing the same features as tools for Claude,
+  using a personal token from your profile page
 
 **Project structure**
 * `golfbuddies/` &mdash; project settings (read from `.env`) and root URLconf
@@ -88,6 +89,59 @@ python manage.py runserver
 ```
 python manage.py test
 ```
+
+## Using Golf Buddies from Claude (MCP)
+
+Golf Buddies includes its own MCP server, so Claude can search courses, set up
+games, enter scores and report winners for you, for example "start a skins game
+at Smoky Hill with @mike and a guest named Sam" or "I made a 4 on 7, Mike a 5".
+The server runs on your machine with `python manage.py run_mcp` and uses the same
+database as the website. Claude starts it itself once it's registered.
+
+### Connecting Claude Code
+
+1. Start the site (`python manage.py runserver`), log in, and open **Profile**.
+2. Under **Claude access (MCP)**, choose **Make a token**. The token is shown
+   only once, together with a ready-to-run command for your machine.
+3. Run that command in a terminal. It looks like this:
+```
+claude mcp add golf-buddies --scope user -e GOLF_MCP_TOKEN=<your token> -- "<project>\.venv\Scripts\python.exe" "<project>\manage.py" run_mcp
+```
+4. Check it's connected:
+```
+claude mcp list
+```
+5. Ask Claude something like "Who am I in Golf Buddies?" or "What games do I have going?"
+
+If you make a new token later, run `claude mcp remove golf-buddies --scope user`
+before adding the server again with the new command. Other MCP clients, such as
+Claude Desktop, can use the JSON settings shown under the command on the profile page.
+
+### Tools
+
+| Tool | What it does |
+|------|--------------|
+| `whoami` | Who Claude is acting as, and how many GolfCourseAPI requests are left today |
+| `search_courses` | Finds courses: saved ones first, then GolfCourseAPI (cached for a week) |
+| `get_course` | A course and its tees; given a GolfCourseAPI id, saves the course first |
+| `list_favorite_courses` / `pick_random_course` | Your favorites, or a random pick from them |
+| `list_formats` | Every game format, its line-up rules and options |
+| `create_game` | Sets up a game: course, tee, players (`@username` or guest names), teams and formats |
+| `list_my_games` / `get_game` / `get_hole` | Your games, a full scorecard, or one hole with handicap strokes |
+| `enter_hole_scores` / `enter_scorecard` | Saves scores by player name, for one hole or a whole card |
+| `record_hole_decision` | Per-hole calls, such as the Wolf's partner or a lone wolf |
+| `get_leaderboard` | Standings, summaries and winners for every format |
+| `finish_game` | Finishes a game (creator only) and reports the winners |
+
+### How it stays safe
+
+* Claude acts as the token's owner, with exactly the same permissions as on the
+  website: it only sees games you created or were tagged in, and only the creator
+  can finish a game. No tool deletes anything.
+* Only a SHA-256 hash of the token is stored. **Turn off** on the profile page
+  (or making a new token) stops the old token working straight away.
+* Searching GolfCourseAPI and importing courses count against the same daily
+  request limit as the website.
 
 ## Authors
 

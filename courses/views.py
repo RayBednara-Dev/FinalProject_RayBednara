@@ -126,7 +126,7 @@ def favorite_toggle(request, pk):
     return redirect(_safe_next(request, course.get_absolute_url()))
 
 
-RECENT_DAYS = 14
+RECENT_DAYS = services.PICKER_RECENT_DAYS
 
 
 @login_required

@@ -43,6 +43,11 @@ class Profile(models.Model):
     favorite_courses = models.ManyToManyField(
         'courses.Course', blank=True, related_name='favorited_by'
     )
+    # A personal token for the MCP server (see accounts/mcp_tokens.py). Only its
+    # SHA-256 hash is kept; the token itself is shown once, when it's made.
+    mcp_token_hash = models.CharField(max_length=64, blank=True, db_index=True, editable=False)
+    mcp_token_created = models.DateTimeField(null=True, blank=True, editable=False)
+    mcp_token_last_used = models.DateTimeField(null=True, blank=True, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -59,3 +64,7 @@ class Profile(models.Model):
     @property
     def handicap_display(self):
         return format_handicap(self.handicap_index)
+
+    @property
+    def has_mcp_token(self):
+        return bool(self.mcp_token_hash)

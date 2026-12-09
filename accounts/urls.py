@@ -22,4 +22,6 @@ urlpatterns = [
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
     path('register/', views.register, name='register'),
     path('profile/', views.profile, name='profile'),
+    path('profile/mcp-token/', views.mcp_token_create, name='mcp_token_create'),
+    path('profile/mcp-token/revoke/', views.mcp_token_revoke, name='mcp_token_revoke'),
 ]

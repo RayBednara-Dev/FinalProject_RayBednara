@@ -25,6 +25,7 @@ from .models import ApiUsage, Course, Hole, SearchCache, TeeBox
 
 SEARCH_CACHE_TTL = timedelta(days=7)
 MIN_QUERY_LENGTH = 3
+PICKER_RECENT_DAYS = 14     # "skip courses I've played lately" looks back this far
 
 
 class QuotaExceeded(GolfCourseAPIError):

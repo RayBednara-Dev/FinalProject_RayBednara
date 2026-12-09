@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load golf %}
+{% load golf static %}
 
 {% block title %}Profile · Golf Buddies{% endblock %}
 
@@ -26,7 +26,7 @@
     <div class="card shadow-sm">
       <div class="card-body p-4">
         <h2 class="h5 mb-3">Edit profile</h2>
-        <form method="post" novalidate>
+        <form method="post" action="{% url 'profile' %}" novalidate>
           {% csrf_token %}
           {% include 'includes/form_fields.html' with form=profile_form %}
           {% include 'includes/form_fields.html' with form=user_form %}
@@ -35,5 +35,80 @@
       </div>
     </div>
   </div>
+
+  <div class="col-12">
+    <div class="card shadow-sm" id="claude-access">
+      <div class="card-body p-4">
+        <h2 class="h5 mb-2">Claude access (MCP)</h2>
+        <p class="text-muted small">
+          Connect Claude to Golf Buddies so you can say things like "start a skins game at Smoky Hill
+          with Mike and Sam" or "Mike made a 5 on 7". Claude acts as you, with the same
+          permissions you have here, using a personal token.
+        </p>
+
+        {% if new_token %}
+          <div class="alert alert-success" role="status">
+            <strong>Your new token.</strong> Copy it now: it won't be shown again. Anyone with it can
+            act as you in Golf Buddies, so keep it private.
+          </div>
+
+          <label class="form-label small fw-semibold" for="mcp-token">Token</label>
+          <div class="input-group mb-3">
+            <input class="form-control font-monospace" id="mcp-token" value="{{ new_token }}" readonly>
+            <button class="btn btn-outline-secondary" type="button" data-copy="#mcp-token">Copy</button>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-end gap-2 mb-1">
+            <label class="form-label small fw-semibold mb-0" for="mcp-command">Add it to Claude Code (run once in a terminal)</label>
+            <button class="btn btn-sm btn-outline-secondary" type="button" data-copy="#mcp-command">Copy</button>
+          </div>
+          <textarea class="form-control font-monospace small mb-2" id="mcp-command" rows="4" readonly>{{ mcp.command }}</textarea>
+          <p class="small text-muted">
+            Then <code>claude mcp list</code> should show <code>{{ mcp_server_name }}</code> as connected.
+            If you made a token before, run <code>claude mcp remove {{ mcp_server_name }} --scope user</code> first.
+          </p>
+
+          <details class="small mb-3">
+            <summary>Other MCP clients (e.g. Claude Desktop)</summary>
+            <div class="d-flex justify-content-between align-items-end gap-2 mt-2 mb-1">
+              <span class="text-muted">Add this to the client's MCP settings file:</span>
+              <button class="btn btn-sm btn-outline-secondary" type="button" data-copy="#mcp-json">Copy</button>
+            </div>
+            <textarea class="form-control font-monospace small" id="mcp-json" rows="12" readonly
+                      aria-label="MCP settings JSON">{{ mcp.json }}</textarea>
+          </details>
+        {% elif profile.has_mcp_token %}
+          <p class="mb-3">
+            <span class="badge text-bg-success">On</span>
+            Token made {{ profile.mcp_token_created|date:"M j, Y" }} ·
+            {% if profile.mcp_token_last_used %}last used {{ profile.mcp_token_last_used|timesince }} ago{% else %}not used yet{% endif %}
+          </p>
+        {% else %}
+          <p class="mb-3"><span class="badge text-bg-secondary">Off</span> No token yet.</p>
+        {% endif %}
+
+        <div class="d-flex flex-wrap gap-2">
+          <form method="post" action="{% url 'mcp_token_create' %}#claude-access"
+                {% if profile.has_mcp_token %}data-confirm="Make a new token? The current one stops working right away."{% endif %}>
+            {% csrf_token %}
+            <button class="btn {% if profile.has_mcp_token %}btn-outline-success{% else %}btn-success{% endif %}" type="submit">
+              {% if profile.has_mcp_token %}Make a new token{% else %}Make a token{% endif %}
+            </button>
+          </form>
+          {% if profile.has_mcp_token %}
+            <form method="post" action="{% url 'mcp_token_revoke' %}"
+                  data-confirm="Turn off Claude access? The token stops working right away.">
+              {% csrf_token %}
+              <button class="btn btn-outline-danger" type="submit">Turn off</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/profile.js' %}"></script>
 {% endblock %}
